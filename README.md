@@ -4,13 +4,25 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 ## Progress from the first version
 
-![Token use on the same 18,384 programs across Kern builds. With cl100k_base, the count fell from 1,814,312 in March to 1,696,183 in October and 1,620,598 with the December symbol-table prototype.](benchmark_results/kern-token-savings-history.png)
+### Original Python as the reference
 
-The chart uses the same 18,384 programs at every checkpoint, with March
-normalized to 100. The dashed segment shows the December prototype. The table
-below also records milestones from other benchmarks.
+Every row uses the same 18,384 CodeSearchNet programs. The original Python
+counts include comments and docstrings from the benchmark inputs.
 
-[Matched benchmark and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
+| Version or checkpoint | `cl100k_base` tokens | Fewer vs. Python | `o200k_base` tokens | Fewer vs. Python |
+|---|---:|---:|---:|---:|
+| **Original Python (reference)** | **3,482,433** | **0%** | **3,495,977** | **0%** |
+| Mar 3 · Kern v0.2 | 1,814,312 | 47.90% | 1,842,301 | 47.30% |
+| Jul 23 · Kern v0.4 | 1,697,219 | 51.26% | 1,728,425 | 50.56% |
+| Aug 1 · Public build | 1,696,189 | 51.29% | 1,727,381 | 50.59% |
+| Oct 5 · Kern v0.5 snapshot | 1,696,183 | 51.29% | 1,727,375 | 50.59% |
+| Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
+
+![Kern token counts at five checkpoints as a percentage of original Python on the same programs. The dashed segment marks the December prototype.](benchmark_results/kern-token-savings-history.png)
+
+[Matched benchmark data and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
+
+### Project milestones and other benchmarks
 
 | Date | Milestone | Measured result | Evidence |
 |---|---|---|---|

@@ -82,6 +82,7 @@ def matching_output(codec, source, expected, shape):
 def measure(paths, codecs, stages, symbol_table, counts):
     inputs = []
     matched = [0] * len(codecs)
+    python_tokens = Counter()
     totals = [Counter() for _ in range(len(codecs) + 1)]
     for path in paths:
         digest = hashlib.sha256()
@@ -97,6 +98,7 @@ def measure(paths, codecs, stages, symbol_table, counts):
                         matched[index] += 1
                 if all(output is not None for output in candidates):
                     common += 1
+                    python_tokens.update(dict(zip(TOKENIZERS, counts(source), strict=True)))
                     raw, variants, status = symbol_table.evaluate(source, False, counts, alias_width=4)
                     if status != "ast_equal" or raw != candidates[-1]:
                         raise ValueError("Symbol-table input differs from the matched October output")
@@ -112,7 +114,7 @@ def measure(paths, codecs, stages, symbol_table, counts):
     for stage, total, matches in zip(stages, totals, matched, strict=True):
         stage["ast_matches_on_all_inputs"] = matches
         stage["tokens_on_common_cases"] = dict(total)
-    return inputs
+    return inputs, dict(python_tokens)
 
 
 def main():
@@ -129,15 +131,16 @@ def main():
     with TemporaryDirectory(prefix="kern-history-") as temp, warnings.catch_warnings():
         warnings.simplefilter("ignore", (SyntaxWarning, DeprecationWarning))
         codecs, stages, symbols = load_revisions(Path(temp))
-        inputs = measure(args.inputs, codecs, stages, symbols, counts)
+        inputs, python_tokens = measure(args.inputs, codecs, stages, symbols, counts)
     report = {
         "year": 2026,
         "python_version": platform.python_version(),
         "tiktoken_version": tiktoken.__version__,
-        "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. Corpus code is never executed. December packs the October output and counts the entire header; its decoder must recover the original Kern text exactly on each selected program.",
+        "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. December packs the October output and counts the entire header; its decoder must recover the original Kern text exactly on each selected program.",
         "inputs": inputs,
         "input_cases": sum(row["input_cases"] for row in inputs),
         "common_cases": sum(row["common_cases"] for row in inputs),
+        "python_original_tokens_on_common_cases": python_tokens,
         "stages": stages,
     }
     args.output.write_text(json.dumps(report, indent=2) + "\n")
