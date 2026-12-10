@@ -1,6 +1,7 @@
 """Regenerate the README chart with Python and Matplotlib."""
 
 import json
+from math import floor
 from pathlib import Path
 
 import matplotlib
@@ -9,128 +10,110 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch
-from matplotlib.ticker import FixedFormatter, FixedLocator, NullLocator
+from matplotlib.ticker import MaxNLocator
 
 
 RESULTS = Path(__file__).resolve().parent
 TOKENIZERS = ("cl100k_base", "o200k_base")
 CHARCOAL = "#414141"
 YELLOW = "#fff356"
-RED = "#e43831"
+RED = "#df332b"
 INK = "#262522"
-
-
-def savings(reference, output):
-    return 100 * (reference - output) / reference
-
-
-def modern_savings():
-    path = RESULTS / "modern" / "modern-benchmark-summary.json"
-    rows = json.loads(path.read_text())["summary"]
-    totals = {tokenizer: [0, 0] for tokenizer in TOKENIZERS}
-    for row in rows:
-        if row["representation"] == "kern_compact":
-            counts = totals[row["tokenizer"]]
-            counts[0] += row["python_tokens"]
-            counts[1] += row["representation_tokens"]
-    return tuple(savings(*totals[tokenizer]) for tokenizer in TOKENIZERS)
-
-
-def symbol_table_savings():
-    path = RESULTS / "optimization-2026-12-10" / "round2" / "symbols"
-    splits = [json.loads((path / name).read_text())["results"] for name in ("train.json", "valid.json")]
-    rows = [value["reversible"] for split in splits for value in split.values()]
-    return [
-        tuple(
-            100 * sum(row["variants_ast_equal"][variant][tokenizer + "_saved_vs_raw"] for row in rows)
-            / sum(row["raw_tokens_ast_equal"][tokenizer] for row in rows)
-            for tokenizer in TOKENIZERS
-        )
-        for variant in ("original", "selected")
-    ]
+IVORY = "#f9f6ef"
 
 
 def main():
-    # The original v0.2 totals are pinned in commit 8be2123. The two grammar
-    # transitions are paired measurements from the v0.3 and v0.4 README audits.
-    milestones = [
-        ("v0.2\nMAR 03", (savings(51570, 25659), savings(51677, 25906))),
-        ("v0.3\nJUL 23", (savings(2026215, 1976878), savings(2056102, 2009906))),
-        ("v0.4\nJUL 23", (savings(1977185, 1911630), savings(2010221, 1946174))),
-        ("Compact\nAUG 01", modern_savings()),
-        *zip(("First table\nDEC 10", "Improved table\nDEC 10"), symbol_table_savings()),
-    ]
+    data = json.loads((RESULTS / "kern-token-savings-history.json").read_text())
+    stages = data["stages"]
+    totals = {
+        tokenizer: [stage["tokens_on_common_cases"][tokenizer] for stage in stages]
+        for tokenizer in TOKENIZERS
+    }
+    relative_tokens = {
+        tokenizer: [100 * count / counts[0] for count in counts]
+        for tokenizer, counts in totals.items()
+    }
     fig = plt.figure(figsize=(14.4, 7.25), facecolor=CHARCOAL)
-    fig.text(.076, .919, "Kern token savings", color=YELLOW, fontsize=38, weight="bold")
-    fig.text(.078, .862, "Measured milestones from v0.2 to the December prototypes", color=YELLOW, fontsize=18)
+    fig.text(.076, .919, "Kern token use over time", color=YELLOW, fontsize=36, weight="bold")
+    fig.text(.078, .862, "Same programs at every milestone · lower is better", color=YELLOW, fontsize=18)
 
-    ax = fig.add_axes((.079, .214, .605, .58))
+    ax = fig.add_axes((.089, .215, .595, .575))
     gradient = LinearSegmentedColormap.from_list("paper", ("#decca1", "#f1e6cd", "#fffefa"))
-    ax.imshow(np.linspace(0, 1, 256)[:, None], cmap=gradient, origin="lower", extent=(0, 1, 0, 1),
-              transform=ax.transAxes, aspect="auto", interpolation="bicubic", zorder=0)
-    ax.set(xlim=(-.53, 5.53), ylim=(1.14, 85), yscale="log")
-    ax.set_xticks(range(len(milestones)), [label for label, _ in milestones])
-    ax.yaxis.set_major_locator(FixedLocator((2, 3, 5, 10, 20, 50)))
-    ax.yaxis.set_major_formatter(FixedFormatter(("2%", "3%", "5%", "10%", "20%", "50%")))
-    ax.yaxis.set_minor_locator(NullLocator())
-    ax.tick_params(axis="both", colors="#f9f6ef", labelsize=12, length=5, pad=7)
-    ax.grid(axis="y", color="white", linewidth=1.3, zorder=1)
-    for divider in (.5, 2.5, 3.5):
-        ax.axvline(divider, color=INK, alpha=.18, linewidth=1, zorder=2)
-    for edge in ax.spines.values():
-        edge.set_color("#f9f6ef")
-        edge.set_linewidth(1.15)
-    ax.set_ylabel("Tokens saved vs. reference", color="#f9f6ef", fontsize=15, labelpad=11)
-    ax.text(.98, .95, "LOG SCALE", transform=ax.transAxes, ha="right", va="top", fontsize=11,
-            fontweight="bold", color=INK)
-
-    primary = [value[0] for _, value in milestones]
-    secondary = [value[1] for _, value in milestones]
-    ax.plot([3.90, 4.90], primary[-2:], color="#a72b25", linestyle=(0, (3, 2)), linewidth=1.8, zorder=3)
-    ax.scatter(np.arange(len(milestones)) - .10, primary, s=102, color=RED, edgecolor=INK, linewidth=1.15,
-               zorder=5, clip_on=False)
-    ax.scatter(np.arange(len(milestones)) + .10, secondary, s=77, facecolor="#fff9e9", edgecolor="#a72b25",
-               linewidth=1.5, zorder=5, clip_on=False)
-    for i, value in enumerate(primary):
-        ax.annotate(f"{value:.2f}%", (i, value), xytext=(0, 13), textcoords="offset points", ha="center",
-                    va="bottom", fontsize=13, fontweight="bold", color=INK, zorder=6)
-
-    panel = fig.add_axes((.708, .214, .259, .58))
-    panel.set_axis_off()
-    panel.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=.073",
-                                  transform=panel.transAxes, facecolor="#efebe2", edgecolor="none"))
-    panel.text(.076, .92, "Benchmark references", transform=panel.transAxes,
-               fontsize=18, weight="bold", color=INK)
-    groups = (
-        ("v0.2", "Python · HumanEval + MBPP\n538 programs"),
-        ("v0.3 and v0.4", "Previous grammar · CodeSearchNet\n19,998 and 20,000 programs"),
-        ("Compact", "Python · HumanEval+, MBPP+ and\nBigCodeBench · 1,682 programs"),
-        ("Symbol table", "Reversible Kern · CodeSearchNet\n19,422 matching ASTs · prototype"),
+    ax.imshow(
+        np.linspace(0, 1, 256)[:, None], cmap=gradient, origin="lower", extent=(0, 1, 0, 1),
+        transform=ax.transAxes, aspect="auto", interpolation="bicubic", zorder=0,
     )
-    for i, (label, description) in enumerate(groups):
-        top = .81 - .194 * i
-        panel.plot([.080, .080], [top - .094, top + .018], color=RED, linewidth=2.5,
-                   transform=panel.transAxes, solid_capstyle="round")
-        panel.text(.119, top, label, transform=panel.transAxes, fontsize=14,
-                   weight="bold", va="center", color=INK)
-        panel.text(.119, top - .041, description, transform=panel.transAxes,
-                   fontsize=11.6, va="top", color=INK, linespacing=1.26)
+    lowest = min(min(values) for values in relative_tokens.values())
+    ax.set(xlim=(-.26, len(stages) - .72), ylim=(floor(lowest) - 1, 102.4))
+    ax.set_xticks(
+        range(len(stages)),
+        [f'{stage["date"].upper()}\n{stage["label"]}' for stage in stages],
+    )
+    ax.tick_params(axis="both", colors=IVORY, labelsize=12, length=5, pad=7)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
+    ax.grid(axis="y", color="white", linewidth=1.3, zorder=1)
+    ax.axhline(100, color=INK, alpha=.26, linewidth=1.1, zorder=2)
+    for edge in ax.spines.values():
+        edge.set_color(IVORY)
+        edge.set_linewidth(1.15)
+    ax.set_ylabel("Tokens used (v0.2 = 100)", color=IVORY, fontsize=15, labelpad=11)
 
-    legend = fig.add_axes((.078, .045, .889, .070))
-    legend.set(xlim=(0, 1), ylim=(0, 1))
-    legend.set_axis_off()
-    legend.scatter([.01], [.72], s=70, facecolor=RED, edgecolor="#1f1f1f", linewidth=1)
-    legend.text(.026, .72, "cl100k_base", color="#f9f6ef", fontsize=12, va="center")
-    legend.scatter([.153], [.72], s=62, facecolor="#fff9e9", edgecolor=RED, linewidth=1.4)
-    legend.text(.168, .72, "o200k_base", color="#f9f6ef", fontsize=12, va="center")
-    legend.plot([.291, .321], [.72, .72], color="#ff726b", linestyle=(0, (3, 2)), linewidth=1.9)
-    legend.text(.332, .72, "Shared reference for the symbol-table measurements", color="#f9f6ef", fontsize=12,
-                va="center")
-    legend.text(.004, .05, "Oct 05 · Precedence audit restored 151 AST matches per profile.", color="#d9d5cc",
-                fontsize=11, va="center")
+    for tokenizer, offset, color, marker_fill in (
+        ("cl100k_base", -.035, "#ac2923", RED),
+        ("o200k_base", .035, "#4d4b44", "#fff9e9"),
+    ):
+        x = np.arange(len(stages)) + offset
+        y = relative_tokens[tokenizer]
+        ax.plot(x[:-1], y[:-1], color=color, linewidth=2.1, zorder=3)
+        ax.plot(x[-2:], y[-2:], color=color, linestyle=(0, (4, 2)), linewidth=2.1, zorder=3)
+        ax.scatter(x, y, s=80, facecolor=marker_fill, edgecolor=color, linewidth=1.4, zorder=4)
+    for index, value in enumerate(relative_tokens["cl100k_base"]):
+        label = "100" if index == 0 else f"{value:.1f}"
+        ax.annotate(
+            label, (index, value), xytext=(0, 10), textcoords="offset points",
+            ha="center", va="bottom", fontsize=13, fontweight="bold", color=INK,
+        )
 
-    fig.savefig(RESULTS / "kern-token-savings-history.png", dpi=150, metadata={"Title": "Kern token savings"})
+    panel = fig.add_axes((.708, .215, .259, .575))
+    panel.set_axis_off()
+    panel.add_patch(FancyBboxPatch(
+        (0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=.073",
+        transform=panel.transAxes, facecolor="#efebe2", edgecolor="none",
+    ))
+    panel.text(.084, .925, "Same Python programs", transform=panel.transAxes,
+               fontsize=16, weight="bold", color=INK, va="top")
+    panel.text(.084, .835, f'{data["common_cases"]:,} of {data["input_cases"]:,} tested',
+               transform=panel.transAxes, fontsize=13, color=INK, va="top")
+    panel.text(.084, .771, "Every revision compiled back to the\nsame normalized Python AST.",
+               transform=panel.transAxes, fontsize=11.4, color=INK, va="top", linespacing=1.3)
+    panel.plot([.084, .916], [.60, .60], color="#c7beaa", linewidth=1, transform=panel.transAxes)
+    panel.text(.084, .542, "March → December", transform=panel.transAxes,
+               fontsize=16, weight="bold", color=INK, va="top")
+    for index, tokenizer in enumerate(TOKENIZERS):
+        y = .448 - index * .185
+        first, last = totals[tokenizer][0], totals[tokenizer][-1]
+        panel.text(.084, y, tokenizer, transform=panel.transAxes,
+                   fontsize=11.3, color=INK, va="top")
+        panel.text(.084, y - .049, f"{first:,} → {last:,}", transform=panel.transAxes,
+                   fontsize=14.7, weight="bold", color=INK, va="top")
+        panel.text(.084, y - .108, f"{100 * (first - last) / first:.2f}% fewer tokens",
+                   transform=panel.transAxes, fontsize=11.3, color="#8e2d25", va="top")
+
+    legend = (
+        Line2D([], [], color="#ff726b", marker="o", markerfacecolor=RED, label="cl100k_base"),
+        Line2D([], [], color="#ded9cd", marker="o", markerfacecolor="#fff9e9", label="o200k_base"),
+        Line2D([], [], color="#ded9cd", linestyle=(0, (4, 2)), label="December symbol-table prototype"),
+    )
+    fig.legend(
+        handles=legend, loc="lower left", bbox_to_anchor=(.087, .078), ncol=3,
+        frameon=False, fontsize=12, labelcolor=IVORY, borderaxespad=0,
+    )
+    fig.text(.089, .043, "December counts the entire symbol-table header. Exact totals appear in the panel.",
+             fontsize=11, color="#d9d5cc")
+
+    fig.savefig(RESULTS / "kern-token-savings-history.png", dpi=150, metadata={"Title": "Kern token use over time"})
     plt.close(fig)
 
 

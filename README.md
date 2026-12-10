@@ -4,9 +4,13 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 ## Progress from the first version
 
-![Log-scale chart of token savings at six Kern milestones, with benchmark references for each comparison](benchmark_results/kern-token-savings-history.png)
+![Token use on the same 18,384 programs across Kern builds. With cl100k_base, the count fell from 1,814,312 in March to 1,696,183 in October and 1,620,598 with the December symbol-table prototype.](benchmark_results/kern-token-savings-history.png)
 
-[Chart source](benchmark_results/plot_kern_token_savings.py)
+The chart uses the same 18,384 programs at every checkpoint, with March
+normalized to 100. The dashed segment shows the December prototype. The table
+below also records milestones from other benchmarks.
+
+[Matched benchmark and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
 
 | Date | Milestone | Measured result | Evidence |
 |---|---|---|---|

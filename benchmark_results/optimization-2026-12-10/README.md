@@ -33,6 +33,34 @@ experiment also checked Python compilation and executed 11 synthetic tests.
 - [Grammar shorthand protocol and results](round2/grammar/README.md)
 - [Compact control flow protocol and results](round2/compact/README.md)
 
+## Matched revision history
+
+We re-encoded the same 20,000 input programs with four Kern compiler revisions.
+The chart uses the 18,384 programs that compiled and matched the normalized
+original Python AST in all four revisions. December applies the improved
+symbol table to the October snapshot and counts the entire header. It
+recovers the exact October Kern text on those programs.
+
+| Checkpoint | `cl100k_base` tokens used | `o200k_base` tokens used |
+|---|---:|---:|
+| Mar 3 · v0.2 | 1,814,312 | 1,842,301 |
+| Jul 23 · v0.4 | 1,697,219 | 1,728,425 |
+| Aug 1 · public build | 1,696,189 | 1,727,381 |
+| Oct 5 · v0.5 snapshot | 1,696,183 | 1,727,375 |
+| Dec 10 · symbol table prototype | 1,620,598 | 1,648,509 |
+
+The [benchmark JSON](../kern-token-savings-history.json) records the compiler
+revisions, totals, input hashes, and count of valid round trips for each build.
+To rerun it, use a full Git checkout and the same local input pairs at the
+repository root. The plot script reads the generated JSON and requires
+Matplotlib.
+
+```sh
+python3 benchmark_results/benchmark_kern_history.py \
+  data/finetune_csn20k_v2/valid/pairs.jsonl data/finetune_csn20k_v2/train/pairs.jsonl
+python3 benchmark_results/plot_kern_token_savings.py
+```
+
 ## Reproduce
 
 The December runs used Python 3.14.6 and `tiktoken` 0.14.0. The commands below

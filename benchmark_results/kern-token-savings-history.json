@@ -1,0 +1,76 @@
+{
+  "year": 2026,
+  "python_version": "3.14.6",
+  "tiktoken_version": "0.14.0",
+  "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. Corpus code is never executed. December packs the October output and counts the entire header; its decoder must recover the original Kern text exactly on each selected program.",
+  "inputs": [
+    {
+      "path": "data/finetune_csn20k_v2/valid/pairs.jsonl",
+      "sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f",
+      "input_cases": 1000,
+      "common_cases": 917
+    },
+    {
+      "path": "data/finetune_csn20k_v2/train/pairs.jsonl",
+      "sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459",
+      "input_cases": 19000,
+      "common_cases": 17467
+    }
+  ],
+  "input_cases": 20000,
+  "common_cases": 18384,
+  "stages": [
+    {
+      "date": "Mar 03",
+      "label": "v0.2",
+      "revision": "8be212355d1672525854f2f863ce0be92da0fb79",
+      "ast_matches_on_all_inputs": 18665,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1814312,
+        "o200k_base": 1842301
+      }
+    },
+    {
+      "date": "Jul 23",
+      "label": "v0.4",
+      "revision": "b6fe3bd3f1463c19a84274a1f8a22b856bd25db4",
+      "ast_matches_on_all_inputs": 19567,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1697219,
+        "o200k_base": 1728425
+      }
+    },
+    {
+      "date": "Aug 01",
+      "label": "Public build",
+      "revision": "db95a7507255e33991cac7ad59d4900c874898be",
+      "ast_matches_on_all_inputs": 19271,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1696189,
+        "o200k_base": 1727381
+      }
+    },
+    {
+      "date": "Oct 05",
+      "label": "v0.5 snapshot",
+      "revision": "db95a7507255e33991cac7ad59d4900c874898be",
+      "snapshot_patch_sha256": "b03975d7aa68fe72bc09600e63fae0982e36932b724f97309f215696d72d090e",
+      "ast_matches_on_all_inputs": 19422,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1696183,
+        "o200k_base": 1727375
+      }
+    },
+    {
+      "date": "Dec 10",
+      "label": "Symbol table",
+      "prototype": true,
+      "based_on": "v0.5 snapshot",
+      "ast_matches_on_all_inputs": 19422,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1620598,
+        "o200k_base": 1648509
+      }
+    }
+  ]
+}
