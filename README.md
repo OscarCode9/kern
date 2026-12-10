@@ -4,6 +4,10 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 ## Progress from the first version
 
+![Log-scale chart of token savings at six Kern milestones, with benchmark references for each comparison](benchmark_results/kern-token-savings-history.png)
+
+[Chart source](benchmark_results/plot_kern_token_savings.py)
+
 | Date | Milestone | Measured result | Evidence |
 |---|---|---|---|
 | Mar 3, 2026 | **v0.2 · First benchmarked grammar** | 51,570 → 25,659 `cl100k_base` tokens (**50.24% fewer**) on the original 538-program HumanEval + MBPP sample. HumanEval functional checks passed on 164/164. | [First results](#key-results) · [Initial implementation](https://github.com/OscarCode9/kern/commit/8be2123) |
@@ -647,7 +651,7 @@ Measured against the previous emitter on the local CodeSearchNet 20k corpus
 
 | Tokenizer | Kern v0.2 | Kern v0.3 | Additional saving | Relative |
 |---|---:|---:|---:|---:|
-| `cl100k_base` | `2,026,215` | `1,976,878` | `49,337` | `2.44%` |
+| `cl100k_base` | `2,026,215` | `1,976,878` | `49,337` | `2.43%` |
 | `o200k_base` | `2,056,102` | `2,009,906` | `46,196` | `2.25%` |
 
 Validation:
