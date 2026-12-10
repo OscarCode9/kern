@@ -1,0 +1,42 @@
+{
+  "data/finetune_csn20k_v2/valid/pairs.jsonl": {
+    "cases": 1000,
+    "reversible": {
+      "programs_with_savings": 253,
+      "symbols": 592,
+      "max_saved_cl100k_base": 155,
+      "cl100k_base_saved": 2746,
+      "o200k_base_saved": 2820,
+      "excluded_baseline_ast": 11
+    },
+    "compact": {
+      "programs_with_savings": 148,
+      "symbols": 234,
+      "max_saved_cl100k_base": 49,
+      "cl100k_base_saved": 1092,
+      "o200k_base_saved": 1091,
+      "excluded_baseline_ast": 7
+    },
+    "corpus_sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f"
+  },
+  "data/finetune_csn20k_v2/train/pairs.jsonl": {
+    "cases": 19000,
+    "reversible": {
+      "programs_with_savings": 4556,
+      "symbols": 11783,
+      "max_saved_cl100k_base": 188,
+      "cl100k_base_saved": 51263,
+      "o200k_base_saved": 52784,
+      "excluded_baseline_ast": 215
+    },
+    "compact": {
+      "programs_with_savings": 2749,
+      "symbols": 4895,
+      "max_saved_cl100k_base": 126,
+      "cl100k_base_saved": 21323,
+      "o200k_base_saved": 22224,
+      "excluded_baseline_ast": 154
+    },
+    "corpus_sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459"
+  }
+}

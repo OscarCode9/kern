@@ -1,0 +1,425 @@
+{
+  "python": "3.14.6",
+  "tiktoken": "0.14.0",
+  "kernel_sources_sha256": {
+    "kern_compiler.py": "a4f375f57f0cc350d865b9ee2a9d701bbfa000b0166718c7f7e5e70d8bd0d3fd",
+    "kern_transpiler.py": "e2e300fc909d15f16d6ae1e17f7541834fc4444837151c2e9779b59e7f306fab",
+    "kern_compact.py": "de19dc71cc7ce57ae8e5b936a3340e8c1b5adb7b6eeddefde329d71cb3e9ff66"
+  },
+  "selection": "One whole-program alternative per case. Both ASTs must match the same reference. No tokenizer can gain tokens and at least one must save tokens. No benefits from multiple alternatives are added.",
+  "results": {
+    "data/finetune_csn20k_v2/train/pairs.jsonl": {
+      "cases": 19000,
+      "input_file_sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459",
+      "modes": {
+        "reversible": {
+          "baseline": {
+            "ast_equal": 18455,
+            "cl100k_base": 1859355,
+            "o200k_base": 1892650,
+            "ast_different": 545
+          },
+          "double_quotes": {
+            "cases": 19000,
+            "changed": 12252,
+            "ast_equal": 11868,
+            "forced_saved_cl100k_base": -594,
+            "forced_saved_o200k_base": 1120,
+            "selected": 1744,
+            "selected_saved_cl100k_base": 1373,
+            "selected_saved_o200k_base": 2254,
+            "ast_different": 384
+          },
+          "brace_suites": {
+            "cases": 19000,
+            "changed": 12019,
+            "ast_equal": 11589,
+            "forced_saved_cl100k_base": -12656,
+            "forced_saved_o200k_base": -8823,
+            "selected": 1257,
+            "selected_saved_cl100k_base": 987,
+            "selected_saved_o200k_base": 1269,
+            "ast_different": 430
+          },
+          "newline_separators": {
+            "cases": 19000,
+            "changed": 16933,
+            "ast_equal": 16406,
+            "forced_saved_cl100k_base": 5789,
+            "forced_saved_o200k_base": 7508,
+            "selected": 5799,
+            "selected_saved_cl100k_base": 8408,
+            "selected_saved_o200k_base": 9532,
+            "ast_different": 527
+          },
+          "existing_range": {
+            "cases": 19000,
+            "changed": 398,
+            "ast_equal": 361,
+            "forced_saved_cl100k_base": 273,
+            "forced_saved_o200k_base": 313,
+            "selected": 173,
+            "selected_saved_cl100k_base": 233,
+            "selected_saved_o200k_base": 274,
+            "parse_failed": 11,
+            "regressed": 11,
+            "ast_different": 26
+          },
+          "boundary_safe_range": {},
+          "dict_keys": {
+            "cases": 19000,
+            "changed": 1494,
+            "ast_equal": 1429,
+            "forced_saved_cl100k_base": 4035,
+            "forced_saved_o200k_base": 3961,
+            "selected": 943,
+            "selected_saved_cl100k_base": 4155,
+            "selected_saved_o200k_base": 4083,
+            "ast_different": 65
+          },
+          "len_name": {
+            "cases": 19000,
+            "changed": 1897,
+            "ast_equal": 1836,
+            "forced_saved_cl100k_base": 1069,
+            "forced_saved_o200k_base": 1239,
+            "selected": 772,
+            "selected_saved_cl100k_base": 1106,
+            "selected_saved_o200k_base": 1187,
+            "ast_different": 61
+          },
+          "from_import": {
+            "cases": 19000,
+            "changed": 371,
+            "ast_equal": 367,
+            "forced_saved_cl100k_base": 28,
+            "forced_saved_o200k_base": 49,
+            "selected": 70,
+            "selected_saved_cl100k_base": 58,
+            "selected_saved_o200k_base": 72,
+            "ast_different": 4
+          },
+          "best_single_alternative": {
+            "selected": 8090,
+            "selected_newline_separators": 4797,
+            "saved_cl100k_base": 14089,
+            "saved_o200k_base": 15470,
+            "selected_brace_suites": 957,
+            "selected_dict_keys": 792,
+            "selected_len_name": 454,
+            "selected_double_quotes": 968,
+            "selected_from_import": 30,
+            "selected_existing_range": 92
+          }
+        },
+        "compact": {
+          "baseline": {
+            "ast_equal": 18441,
+            "cl100k_base": 1715473,
+            "o200k_base": 1746216,
+            "ast_different": 546,
+            "parse_failed": 13
+          },
+          "double_quotes": {
+            "cases": 19000,
+            "changed": 12252,
+            "ast_equal": 11851,
+            "forced_saved_cl100k_base": -1127,
+            "forced_saved_o200k_base": 1107,
+            "selected": 1684,
+            "selected_saved_cl100k_base": 1359,
+            "selected_saved_o200k_base": 2236,
+            "ast_different": 390,
+            "parse_failed": 11
+          },
+          "brace_suites": {
+            "cases": 19000,
+            "changed": 11936,
+            "ast_equal": 11500,
+            "forced_saved_cl100k_base": -13023,
+            "forced_saved_o200k_base": -11613,
+            "selected": 1235,
+            "selected_saved_cl100k_base": 907,
+            "selected_saved_o200k_base": 1162,
+            "ast_different": 434,
+            "fixed": 11,
+            "parse_failed": 2
+          },
+          "newline_separators": {
+            "cases": 19000,
+            "changed": 17173,
+            "ast_equal": 16629,
+            "forced_saved_cl100k_base": 3474,
+            "forced_saved_o200k_base": 4716,
+            "selected": 5961,
+            "selected_saved_cl100k_base": 8632,
+            "selected_saved_o200k_base": 9065,
+            "ast_different": 531,
+            "parse_failed": 13
+          },
+          "existing_range": {},
+          "boundary_safe_range": {
+            "cases": 19000,
+            "changed": 2481,
+            "ast_equal": 2402,
+            "forced_saved_cl100k_base": -3969,
+            "forced_saved_o200k_base": -3729,
+            "ast_different": 79,
+            "fixed": 11,
+            "selected": 1,
+            "selected_saved_cl100k_base": 0,
+            "selected_saved_o200k_base": 1
+          },
+          "dict_keys": {
+            "cases": 19000,
+            "changed": 1494,
+            "ast_equal": 1425,
+            "forced_saved_cl100k_base": 3877,
+            "forced_saved_o200k_base": 3812,
+            "selected": 984,
+            "selected_saved_cl100k_base": 3925,
+            "selected_saved_o200k_base": 3907,
+            "ast_different": 68,
+            "parse_failed": 1
+          },
+          "len_name": {
+            "cases": 19000,
+            "changed": 1897,
+            "ast_equal": 1835,
+            "forced_saved_cl100k_base": 1024,
+            "forced_saved_o200k_base": 1066,
+            "selected": 807,
+            "selected_saved_cl100k_base": 1033,
+            "selected_saved_o200k_base": 1023,
+            "ast_different": 61,
+            "parse_failed": 1
+          },
+          "from_import": {
+            "cases": 19000,
+            "changed": 371,
+            "ast_equal": 366,
+            "forced_saved_cl100k_base": 28,
+            "forced_saved_o200k_base": 49,
+            "selected": 70,
+            "selected_saved_cl100k_base": 58,
+            "selected_saved_o200k_base": 72,
+            "ast_different": 4,
+            "parse_failed": 1
+          },
+          "best_single_alternative": {
+            "selected": 8266,
+            "selected_newline_separators": 5020,
+            "saved_cl100k_base": 13812,
+            "saved_o200k_base": 14763,
+            "selected_brace_suites": 908,
+            "selected_dict_keys": 807,
+            "selected_double_quotes": 1002,
+            "selected_len_name": 505,
+            "selected_from_import": 23,
+            "selected_boundary_safe_range": 1
+          }
+        }
+      }
+    },
+    "data/finetune_csn20k_v2/valid/pairs.jsonl": {
+      "cases": 1000,
+      "input_file_sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f",
+      "modes": {
+        "reversible": {
+          "baseline": {
+            "ast_equal": 967,
+            "cl100k_base": 102503,
+            "o200k_base": 104495,
+            "ast_different": 33
+          },
+          "double_quotes": {
+            "cases": 1000,
+            "changed": 678,
+            "ast_equal": 654,
+            "forced_saved_cl100k_base": -85,
+            "forced_saved_o200k_base": 73,
+            "selected": 106,
+            "selected_saved_cl100k_base": 80,
+            "selected_saved_o200k_base": 157,
+            "ast_different": 24
+          },
+          "brace_suites": {
+            "cases": 1000,
+            "changed": 636,
+            "ast_equal": 607,
+            "forced_saved_cl100k_base": -752,
+            "forced_saved_o200k_base": -540,
+            "ast_different": 29,
+            "selected": 64,
+            "selected_saved_cl100k_base": 51,
+            "selected_saved_o200k_base": 62
+          },
+          "newline_separators": {
+            "cases": 1000,
+            "changed": 896,
+            "ast_equal": 863,
+            "forced_saved_cl100k_base": 284,
+            "forced_saved_o200k_base": 418,
+            "selected": 322,
+            "selected_saved_cl100k_base": 457,
+            "selected_saved_o200k_base": 548,
+            "ast_different": 33
+          },
+          "existing_range": {
+            "cases": 1000,
+            "changed": 28,
+            "ast_equal": 24,
+            "forced_saved_cl100k_base": 18,
+            "forced_saved_o200k_base": 18,
+            "selected": 14,
+            "selected_saved_cl100k_base": 16,
+            "selected_saved_o200k_base": 16,
+            "ast_different": 4
+          },
+          "boundary_safe_range": {},
+          "dict_keys": {
+            "cases": 1000,
+            "changed": 84,
+            "ast_equal": 81,
+            "forced_saved_cl100k_base": 174,
+            "forced_saved_o200k_base": 178,
+            "selected": 48,
+            "selected_saved_cl100k_base": 188,
+            "selected_saved_o200k_base": 187,
+            "ast_different": 3
+          },
+          "len_name": {
+            "cases": 1000,
+            "changed": 100,
+            "ast_equal": 94,
+            "forced_saved_cl100k_base": 56,
+            "forced_saved_o200k_base": 59,
+            "selected": 45,
+            "selected_saved_cl100k_base": 55,
+            "selected_saved_o200k_base": 54,
+            "ast_different": 6
+          },
+          "from_import": {
+            "cases": 1000,
+            "changed": 22,
+            "ast_equal": 21,
+            "forced_saved_cl100k_base": 5,
+            "forced_saved_o200k_base": 6,
+            "selected": 4,
+            "selected_saved_cl100k_base": 4,
+            "selected_saved_o200k_base": 6,
+            "ast_different": 1
+          },
+          "best_single_alternative": {
+            "selected": 435,
+            "selected_from_import": 2,
+            "saved_cl100k_base": 718,
+            "saved_o200k_base": 827,
+            "selected_newline_separators": 255,
+            "selected_existing_range": 6,
+            "selected_double_quotes": 61,
+            "selected_len_name": 26,
+            "selected_brace_suites": 52,
+            "selected_dict_keys": 33
+          }
+        },
+        "compact": {
+          "baseline": {
+            "ast_equal": 966,
+            "cl100k_base": 94726,
+            "o200k_base": 96501,
+            "ast_different": 33,
+            "parse_failed": 1
+          },
+          "double_quotes": {
+            "cases": 1000,
+            "changed": 678,
+            "ast_equal": 653,
+            "forced_saved_cl100k_base": -108,
+            "forced_saved_o200k_base": 63,
+            "selected": 101,
+            "selected_saved_cl100k_base": 77,
+            "selected_saved_o200k_base": 154,
+            "ast_different": 24,
+            "parse_failed": 1
+          },
+          "brace_suites": {
+            "cases": 1000,
+            "changed": 631,
+            "ast_equal": 602,
+            "forced_saved_cl100k_base": -775,
+            "forced_saved_o200k_base": -669,
+            "selected": 63,
+            "selected_saved_cl100k_base": 45,
+            "selected_saved_o200k_base": 61,
+            "ast_different": 29
+          },
+          "newline_separators": {
+            "cases": 1000,
+            "changed": 909,
+            "ast_equal": 876,
+            "forced_saved_cl100k_base": 210,
+            "forced_saved_o200k_base": 314,
+            "selected": 318,
+            "selected_saved_cl100k_base": 476,
+            "selected_saved_o200k_base": 529,
+            "ast_different": 33
+          },
+          "existing_range": {},
+          "boundary_safe_range": {
+            "cases": 1000,
+            "changed": 148,
+            "ast_equal": 141,
+            "forced_saved_cl100k_base": -229,
+            "forced_saved_o200k_base": -225,
+            "ast_different": 7
+          },
+          "dict_keys": {
+            "cases": 1000,
+            "changed": 84,
+            "ast_equal": 81,
+            "forced_saved_cl100k_base": 183,
+            "forced_saved_o200k_base": 187,
+            "selected": 56,
+            "selected_saved_cl100k_base": 190,
+            "selected_saved_o200k_base": 187,
+            "ast_different": 3
+          },
+          "len_name": {
+            "cases": 1000,
+            "changed": 100,
+            "ast_equal": 94,
+            "forced_saved_cl100k_base": 62,
+            "forced_saved_o200k_base": 60,
+            "selected": 46,
+            "selected_saved_cl100k_base": 60,
+            "selected_saved_o200k_base": 54,
+            "ast_different": 6
+          },
+          "from_import": {
+            "cases": 1000,
+            "changed": 22,
+            "ast_equal": 21,
+            "forced_saved_cl100k_base": 5,
+            "forced_saved_o200k_base": 6,
+            "selected": 4,
+            "selected_saved_cl100k_base": 4,
+            "selected_saved_o200k_base": 6,
+            "ast_different": 1
+          },
+          "best_single_alternative": {
+            "selected": 434,
+            "selected_newline_separators": 252,
+            "saved_cl100k_base": 716,
+            "saved_o200k_base": 798,
+            "selected_brace_suites": 50,
+            "selected_double_quotes": 66,
+            "selected_dict_keys": 39,
+            "selected_len_name": 25,
+            "selected_from_import": 2
+          }
+        }
+      }
+    }
+  }
+}

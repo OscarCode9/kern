@@ -1,0 +1,74 @@
+--- kern_transpiler.py
++++ kern-precedence-before.py
+@@ -79 +78,0 @@
+-    ast.Lambda: -1,     # lambda params: body
+@@ -85,4 +84,4 @@
+-    ast.Await: 15,
+-    ast.Call: 16,
+-    ast.Attribute: 16,
+-    ast.Subscript: 16,
++    ast.Await: 13,
++    ast.Call: 15,
++    ast.Attribute: 15,
++    ast.Subscript: 15,
+@@ -761,9 +760 @@
+-        receiver = self._expr_with_parens(node.value, node)
+-        # Bare decimal integers would merge with the attribute dot (1.real).
+-        if (
+-            isinstance(node.value, ast.Constant)
+-            and isinstance(node.value.value, int)
+-            and not isinstance(node.value.value, bool)
+-        ):
+-            receiver = "(" + receiver + ")"
+-        return receiver + "." + node.attr
++        return self._expr(node.value) + "." + node.attr
+@@ -794 +785 @@
+-        return self._expr_with_parens(node.value, node) + "[" + inner + "]"
++        return self._expr(node.value) + "[" + inner + "]"
+@@ -813 +804 @@
+-        # Power is right-associative: a left-nested power needs grouping too.
++        # Left child: needs parens if its prec < my prec
+@@ -816 +807 @@
+-        if lp < my_prec or (is_pow and lp == my_prec):
++        if lp < my_prec:
+@@ -822,7 +813,2 @@
+-        # Python allows arithmetic unary operators directly on power's right.
+-        unary_power_operand = is_pow and isinstance(node.right, ast.UnaryOp) and isinstance(
+-            node.right.op, (ast.UAdd, ast.USub, ast.Invert)
+-        )
+-        if not unary_power_operand and (
+-            rp < my_prec or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp))
+-        ):
++        threshold = my_prec if is_pow else my_prec
++        if rp < threshold or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp)):
+@@ -869,2 +854,0 @@
+-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+-            return 3
+@@ -875 +859 @@
+-        return PREC.get(type(node), 16)
++        return PREC.get(type(node), 15)
+@@ -880,4 +863,0 @@
+-        # Keep negated arithmetic/comparisons grouped: expression braces inside
+-        # an if/while condition must not be mistaken for a Kern suite opener.
+-        if isinstance(node.op, ast.Not) and self._node_prec(node.operand) < PREC[ast.UnaryOp]:
+-            operand = "(" + self._expr(node.operand) + ")"
+@@ -928 +908,3 @@
+-        func = self._expr_with_parens(node.func, node)
++        func = self._expr(node.func)
++        if isinstance(node.func, ast.Lambda):
++            func = "(" + func + ")"
+@@ -1223,8 +1205,3 @@
+-        body = self._expr_with_parens(node.body, node)
+-        test = self._expr_with_parens(node.test, node)
+-        # Only the else arm accepts an ungrouped conditional expression.
+-        if isinstance(node.body, ast.IfExp):
+-            body = "(" + body + ")"
+-        if isinstance(node.test, ast.IfExp):
+-            test = "(" + test + ")"
+-        return body + " if " + test + " else " + self._expr_with_parens(node.orelse, node)
++        return (self._expr(node.body) + " if " +
++                self._expr(node.test) + " else " +
++                self._expr(node.orelse))
+@@ -1363 +1340 @@
+-        return "await " + self._expr_with_parens(node.value, node)
++        return "await " + self._expr(node.value)

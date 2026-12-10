@@ -2,6 +2,27 @@
 
 Kern is a compact, reversible representation of Python designed for LLM workflows.
 
+## Progress from the first version
+
+| Date | Milestone | Measured result | Evidence |
+|---|---|---|---|
+| Mar 3, 2026 | **v0.2 · First benchmarked grammar** | 51,570 → 25,659 `cl100k_base` tokens (**50.24% fewer**) on the original 538-program HumanEval + MBPP sample. HumanEval functional checks passed on 164/164. | [First results](#key-results) · [Initial implementation](https://github.com/OscarCode9/kern/commit/8be2123) |
+| Mar 5, 2026 | **Training corpus and first QLoRA run** | Built 20,000 CodeSearchNet pairs with transpile, compile and parse checks and published the first Qwen2.5-Coder-3B adapter. | [Training update](#latest-update-march-5-2026) |
+| Jul 23, 2026 | **v0.3 · Shorter returns, null checks and method receivers** | **49,337 / 46,196** fewer tokens than v0.2 on the 19,998 comparable CodeSearchNet programs. | [v0.3 audit](#grammar-v03-optimization-update-july-23-2026) |
+| Jul 23, 2026 | **v0.4 · Shorter declarations, suites and keyword arguments** | **65,555 / 64,047** fewer tokens than v0.3 on 20,000 CodeSearchNet programs. All 20,000 transpiled, compiled and parsed. | [v0.4 audit](#grammar-v04-optimization-update-july-23-2026) |
+| Jul–Aug 2026 | **Compact profile · Local aliases and guarded rewrites** | On 1,682 modern benchmark programs, compact used **28.25% fewer** `cl100k_base` tokens than Python and **6,497 / 6,167** fewer tokens than python-minifier. Both Kern profiles passed 541/542 EvalPlus tasks. | [Modern benchmark](#modern-benchmark-august-1-2026) |
+| Jul–Aug 2026 | **Kern-16K · Lossless native tokenizer** | **2,788 vs 3,906** tokens on 60 equivalent public programs (**28.62% fewer** than Toke with equal 16K vocabularies). | [Native tokenizer audit](benchmark_results/native-tokenizer/README.md) |
+| Aug 1, 2026 | **Executable comparison with Vyxal 3** | Kern compact used **91 / 92** tokens versus Vyxal's **151 / 147** on the same 14 programs. Both matched stdout on all 14. | [Vyxal audit](benchmark_results/vyxal/README.md) |
+| Oct 5, 2026 | **v0.5 snapshot · Expression precedence** | Restored **151** AST matches in each profile on 20,000 local pairs. Reversible rose from **19,271 to 19,422** and compact from **19,256 to 19,407**, with zero new AST failures. | [Precedence audit](benchmark_results/precedence/README.md) |
+| Dec 10, 2026 | **Adaptive separators and aliases · Prototype** | **10,485 / 11,895** fewer tokens in reversible mode; **21,744 / 23,286** fewer in compact mode on 20,000 local pairs. | [Adaptive experiment](benchmark_results/optimization-2026-12-10/README.md#results) |
+| Dec 10, 2026 | **Reversible symbol tables · Prototype** | Improved packing saved **88,720 / 92,305** tokens (**4.72% / 4.83%**) on the 19,422 AST-matching reversible programs, including the header. That's **34,711 / 36,701** more than the first table. All 20,000 packed outputs round-tripped to the original Kern text. | [Symbol-table experiment](benchmark_results/optimization-2026-12-10/round2/symbols/README.md) |
+| Dec 10, 2026 | **Grammar shorthand and compact control flow · Prototypes** | Per-program selection saved **7,347 / 7,167** tokens for reversible grammar shorthand and **1,268 / 1,651** for compact control flow on the same 20,000-pair corpus. | [Grammar](benchmark_results/optimization-2026-12-10/round2/grammar/README.md) · [Compact flow](benchmark_results/optimization-2026-12-10/round2/compact/README.md) |
+
+Paired counts use `cl100k_base` / `o200k_base` unless the row names a native
+tokenizer. Each figure uses the corpus and baseline shown in its row. The
+December figures measure token density and AST preservation on existing
+programs. The linked reports cover selection rules and correctness checks.
+
 Core idea:
 - `Python -> Kern` for token-efficient reasoning/edit loops.
 - `Kern -> Python` for execution and ecosystem compatibility.

@@ -1,0 +1,138 @@
+{
+  "scope": "Static analysis only. Original Python emitted anew in reversible mode.",
+  "protocol": "Forced variants apply throughout each program. Adaptive selection requires an exact expansion to stock Kern tokens, an equal normalized Python AST against source, no tokenization increase, and a strict gain on one tokenizer.",
+  "synthetic_cases": {
+    "python_source_cases": 22,
+    "legacy_kern_cases": 4
+  },
+  "corpus": [
+    {
+      "path": "data/finetune_csn20k_v2/valid/pairs.jsonl",
+      "cases": 1000,
+      "sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f"
+    },
+    {
+      "path": "data/finetune_csn20k_v2/train/pairs.jsonl",
+      "cases": 19000,
+      "sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459"
+    }
+  ],
+  "baseline": {
+    "ast_equal": 19422,
+    "cases": 20000,
+    "tokens_cl100k_base": 1961858,
+    "tokens_o200k_base": 1997145,
+    "ast_different": 578
+  },
+  "variants": {
+    "comprehension_explicit_element": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 2413,
+      "changed_ast_equal": 2339,
+      "exact_token_expansions": 2413,
+      "forced_saved_cl100k_base": 2712,
+      "forced_saved_o200k_base": 2341,
+      "larger_on_either_tokenizer": 112,
+      "selected": 1600,
+      "selected_saved_cl100k_base": 2675,
+      "selected_saved_o200k_base": 2375,
+      "ast_different": 578,
+      "changed_ast_different": 74
+    },
+    "comprehension_identity": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 2413,
+      "changed_ast_equal": 2339,
+      "exact_token_expansions": 2413,
+      "forced_saved_cl100k_base": 3352,
+      "forced_saved_o200k_base": 2984,
+      "larger_on_either_tokenizer": 86,
+      "selected": 1804,
+      "selected_saved_cl100k_base": 3284,
+      "selected_saved_o200k_base": 2980,
+      "ast_different": 578,
+      "changed_ast_different": 74
+    },
+    "for_colon": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 5594,
+      "changed_ast_equal": 5382,
+      "exact_token_expansions": 5594,
+      "forced_saved_cl100k_base": 1791,
+      "forced_saved_o200k_base": 1422,
+      "larger_on_either_tokenizer": 657,
+      "selected": 1897,
+      "selected_saved_cl100k_base": 1987,
+      "selected_saved_o200k_base": 2112,
+      "ast_different": 578,
+      "changed_ast_different": 212
+    },
+    "for_colon_and_range": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 5594,
+      "changed_ast_equal": 5382,
+      "exact_token_expansions": 5594,
+      "forced_saved_cl100k_base": 2567,
+      "forced_saved_o200k_base": 2180,
+      "larger_on_either_tokenizer": 643,
+      "selected": 2133,
+      "selected_saved_cl100k_base": 2704,
+      "selected_saved_o200k_base": 2798,
+      "ast_different": 578,
+      "changed_ast_different": 212
+    },
+    "negated_comparisons": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 1048,
+      "changed_ast_equal": 1025,
+      "exact_token_expansions": 1048,
+      "forced_saved_cl100k_base": 1389,
+      "forced_saved_o200k_base": 1433,
+      "larger_on_either_tokenizer": 5,
+      "selected": 993,
+      "selected_saved_cl100k_base": 1357,
+      "selected_saved_o200k_base": 1401,
+      "ast_different": 578,
+      "changed_ast_different": 23
+    },
+    "combined": {
+      "cases": 20000,
+      "ast_equal": 19422,
+      "changed": 7448,
+      "changed_ast_equal": 7200,
+      "exact_token_expansions": 7448,
+      "forced_saved_cl100k_base": 7308,
+      "forced_saved_o200k_base": 6597,
+      "larger_on_either_tokenizer": 599,
+      "selected": 4264,
+      "selected_saved_cl100k_base": 7274,
+      "selected_saved_o200k_base": 7034,
+      "ast_different": 578,
+      "changed_ast_different": 248
+    }
+  },
+  "best_variant_per_program": {
+    "selected": 4315,
+    "selected_for_colon_and_range": 231,
+    "selected_saved_cl100k_base": 7347,
+    "selected_saved_o200k_base": 7167,
+    "selected_combined": 563,
+    "selected_for_colon": 1465,
+    "selected_comprehension_explicit_element": 1107,
+    "selected_negated_comparisons": 663,
+    "selected_comprehension_identity": 286
+  },
+  "token_or_ast_differences": {
+    "comprehension_explicit_element": [],
+    "comprehension_identity": [],
+    "for_colon": [],
+    "for_colon_and_range": [],
+    "negated_comparisons": [],
+    "combined": []
+  }
+}

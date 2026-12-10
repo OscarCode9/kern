@@ -1,0 +1,245 @@
+{
+  "protocol": "Retranspile Python fields with current compact AST and emitter. Check normalized decoded AST and validity as a Python code object, without executing corpus code. Variants are evaluated on baseline AST matches. Forced savings account for verified rewrites regardless of token cost. Selected savings keep only variants which improve one or both tokenizers without increasing either. Best-of-variants uses a per-program choice, maximizing the sum of savings and breaking ties in favor of cl100k_base, then first variant listed.",
+  "splits": [
+    {
+      "path": "data/finetune_csn20k_v2/valid/pairs.jsonl",
+      "sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f",
+      "baseline": {
+        "cases": 1000,
+        "tokens_cl100k_base": 94726,
+        "tokens_o200k_base": 96501,
+        "ast_equal": 966,
+        "ast_different": 33,
+        "parse_or_compile_failed": 1
+      },
+      "variants": {
+        "implicit_none": {
+          "changed": 15,
+          "rewrite_steps": 15,
+          "ast_equal": 15,
+          "forced_saved_cl100k_base": 15,
+          "forced_saved_o200k_base": 15,
+          "selected": 13,
+          "selected_saved_cl100k_base": 15,
+          "selected_saved_o200k_base": 15,
+          "tied": 2
+        },
+        "conditional_return": {
+          "changed": 55,
+          "rewrite_steps": 93,
+          "ast_equal": 55,
+          "forced_saved_cl100k_base": -17,
+          "forced_saved_o200k_base": 20,
+          "selected": 33,
+          "selected_saved_cl100k_base": 33,
+          "selected_saved_o200k_base": 55,
+          "tied": 6,
+          "regressed_one_or_both_tokenizers": 16
+        },
+        "boolean_return": {
+          "changed": 1,
+          "rewrite_steps": 1,
+          "ast_equal": 1,
+          "forced_saved_cl100k_base": 6,
+          "forced_saved_o200k_base": 5,
+          "selected": 1,
+          "selected_saved_cl100k_base": 6,
+          "selected_saved_o200k_base": 5
+        },
+        "merge_guards": {
+          "changed": 4,
+          "rewrite_steps": 4,
+          "ast_equal": 4,
+          "forced_saved_cl100k_base": 6,
+          "forced_saved_o200k_base": 6,
+          "tied": 1,
+          "selected": 3,
+          "selected_saved_cl100k_base": 6,
+          "selected_saved_o200k_base": 6
+        },
+        "combined": {
+          "changed": 72,
+          "rewrite_steps": 110,
+          "ast_equal": 72,
+          "forced_saved_cl100k_base": 10,
+          "forced_saved_o200k_base": 46,
+          "selected": 49,
+          "selected_saved_cl100k_base": 60,
+          "selected_saved_o200k_base": 81,
+          "regressed_one_or_both_tokenizers": 16,
+          "tied": 7
+        }
+      },
+      "best_of_variants": {
+        "selected": 49,
+        "picked_implicit_none": 13,
+        "selected_saved_cl100k_base": 60,
+        "selected_saved_o200k_base": 81,
+        "picked_conditional_return": 31,
+        "picked_combined": 2,
+        "picked_merge_guards": 2,
+        "picked_boolean_return": 1
+      }
+    },
+    {
+      "path": "data/finetune_csn20k_v2/train/pairs.jsonl",
+      "sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459",
+      "baseline": {
+        "cases": 19000,
+        "tokens_cl100k_base": 1715473,
+        "tokens_o200k_base": 1746216,
+        "ast_equal": 18441,
+        "ast_different": 546,
+        "parse_or_compile_failed": 13
+      },
+      "variants": {
+        "implicit_none": {
+          "changed": 244,
+          "rewrite_steps": 246,
+          "ast_equal": 244,
+          "forced_saved_cl100k_base": 276,
+          "forced_saved_o200k_base": 274,
+          "selected": 235,
+          "selected_saved_cl100k_base": 276,
+          "selected_saved_o200k_base": 274,
+          "tied": 9
+        },
+        "conditional_return": {
+          "changed": 1061,
+          "rewrite_steps": 1484,
+          "ast_equal": 1061,
+          "forced_saved_cl100k_base": 361,
+          "forced_saved_o200k_base": 878,
+          "selected": 629,
+          "selected_saved_cl100k_base": 709,
+          "selected_saved_o200k_base": 1069,
+          "regressed_one_or_both_tokenizers": 256,
+          "tied": 176
+        },
+        "boolean_return": {
+          "changed": 50,
+          "rewrite_steps": 51,
+          "ast_equal": 50,
+          "forced_saved_cl100k_base": 113,
+          "forced_saved_o200k_base": 138,
+          "selected": 48,
+          "selected_saved_cl100k_base": 113,
+          "selected_saved_o200k_base": 138,
+          "tied": 2
+        },
+        "merge_guards": {
+          "changed": 42,
+          "rewrite_steps": 76,
+          "ast_equal": 42,
+          "forced_saved_cl100k_base": 168,
+          "forced_saved_o200k_base": 196,
+          "selected": 41,
+          "selected_saved_cl100k_base": 168,
+          "selected_saved_o200k_base": 196,
+          "tied": 1
+        },
+        "combined": {
+          "changed": 1274,
+          "rewrite_steps": 1725,
+          "ast_equal": 1274,
+          "forced_saved_cl100k_base": 786,
+          "forced_saved_o200k_base": 1318,
+          "selected": 836,
+          "selected_saved_cl100k_base": 1131,
+          "selected_saved_o200k_base": 1506,
+          "regressed_one_or_both_tokenizers": 256,
+          "tied": 182
+        }
+      },
+      "best_of_variants": {
+        "selected": 878,
+        "picked_conditional_return": 577,
+        "selected_saved_cl100k_base": 1208,
+        "selected_saved_o200k_base": 1570,
+        "picked_implicit_none": 232,
+        "picked_boolean_return": 22,
+        "picked_merge_guards": 28,
+        "picked_combined": 19
+      }
+    }
+  ],
+  "total": {
+    "baseline": {
+      "cases": 20000,
+      "tokens_cl100k_base": 1810199,
+      "tokens_o200k_base": 1842717,
+      "ast_equal": 19407,
+      "ast_different": 579,
+      "parse_or_compile_failed": 14
+    },
+    "variants": {
+      "implicit_none": {
+        "changed": 259,
+        "rewrite_steps": 261,
+        "ast_equal": 259,
+        "forced_saved_cl100k_base": 291,
+        "forced_saved_o200k_base": 289,
+        "selected": 248,
+        "selected_saved_cl100k_base": 291,
+        "selected_saved_o200k_base": 289,
+        "tied": 11
+      },
+      "conditional_return": {
+        "changed": 1116,
+        "rewrite_steps": 1577,
+        "ast_equal": 1116,
+        "forced_saved_o200k_base": 898,
+        "selected": 662,
+        "selected_saved_cl100k_base": 742,
+        "selected_saved_o200k_base": 1124,
+        "tied": 182,
+        "regressed_one_or_both_tokenizers": 272,
+        "forced_saved_cl100k_base": 361
+      },
+      "boolean_return": {
+        "changed": 51,
+        "rewrite_steps": 52,
+        "ast_equal": 51,
+        "forced_saved_cl100k_base": 119,
+        "forced_saved_o200k_base": 143,
+        "selected": 49,
+        "selected_saved_cl100k_base": 119,
+        "selected_saved_o200k_base": 143,
+        "tied": 2
+      },
+      "merge_guards": {
+        "changed": 46,
+        "rewrite_steps": 80,
+        "ast_equal": 46,
+        "forced_saved_cl100k_base": 174,
+        "forced_saved_o200k_base": 202,
+        "tied": 2,
+        "selected": 44,
+        "selected_saved_cl100k_base": 174,
+        "selected_saved_o200k_base": 202
+      },
+      "combined": {
+        "changed": 1346,
+        "rewrite_steps": 1835,
+        "ast_equal": 1346,
+        "forced_saved_cl100k_base": 796,
+        "forced_saved_o200k_base": 1364,
+        "selected": 885,
+        "selected_saved_cl100k_base": 1191,
+        "selected_saved_o200k_base": 1587,
+        "regressed_one_or_both_tokenizers": 272,
+        "tied": 189
+      }
+    },
+    "best_of_variants": {
+      "selected": 927,
+      "picked_implicit_none": 245,
+      "selected_saved_cl100k_base": 1268,
+      "selected_saved_o200k_base": 1651,
+      "picked_conditional_return": 608,
+      "picked_combined": 21,
+      "picked_merge_guards": 30,
+      "picked_boolean_return": 23
+    }
+  }
+}

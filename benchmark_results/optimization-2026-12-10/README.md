@@ -1,0 +1,67 @@
+# Kern optimization experiments — December 10, 2026
+
+These prototypes measure token density on re-encoded Python programs from a
+local CodeSearchNet snapshot. Each candidate uses `cl100k_base` and
+`o200k_base`. The compiler and emitter used in the runs are available as a
+[snapshot patch](compiler-snapshot.patch) against the August public revision.
+
+## Results
+
+| Experiment | Baseline | `cl100k_base` tokens saved | `o200k_base` tokens saved |
+|---|---|---:|---:|
+| Contextual block separators | Reversible Kern | 10,485 | 11,895 |
+| Contextual block separators and local aliases | Compact Kern | 21,744 | 23,286 |
+| First reversible symbol table | Reversible Kern | 54,009 | 55,604 |
+| Improved reversible symbol table | Reversible Kern | 88,720 | 92,305 |
+| Grammar shorthand selected per program | Reversible Kern | 7,347 | 7,167 |
+| Terminal-flow rewrites selected per program | Compact Kern | 1,268 | 1,651 |
+
+All experiments processed 19,000 training and 1,000 validation pairs. The
+symbol-table savings are reported on the 19,422 cases whose original Kern
+round-trip matched the normalized reversible AST. This is a **4.72% / 4.83%**
+reduction for the improved table on that subset. The packed form recovered the
+exact original Kern text on all 20,000 pairs, including the cases with
+pre-existing AST differences. The compact-flow study selected only programs
+whose baseline passed its AST and Python compilation checks. Each row was
+measured separately. The corpus checks used AST comparison. The compact-flow
+experiment also checked Python compilation and executed 11 synthetic tests.
+
+- [Adaptive separators and aliases](kern-adaptive-results.json)
+- [First symbol table](kern-symbol-results.json)
+- [Candidate spellings and structural results](kern-candidate-results.json)
+- [Improved symbol table protocol and results](round2/symbols/README.md)
+- [Grammar shorthand protocol and results](round2/grammar/README.md)
+- [Compact control flow protocol and results](round2/compact/README.md)
+
+## Reproduce
+
+The December runs used Python 3.14.6 and `tiktoken` 0.14.0. The commands below
+start from this repository's root and reconstruct the exact compiler snapshot
+in a temporary directory. The `pairs.jsonl` files are local benchmark inputs.
+Their SHA-256 values are in the reports. The repository includes the
+[CodeSearchNet export script](../../prepare_finetune_dataset_csn.py) for
+building new pairs. Verify the input hashes before comparing exact totals.
+
+```sh
+kern_evidence="$PWD/benchmark_results/optimization-2026-12-10"
+kern_snapshot=$(mktemp -d)
+git archive db95a7507255e33991cac7ad59d4900c874898be -- \
+  kern_compiler.py kern_transpiler.py kern_compact.py | tar -xf - -C "$kern_snapshot"
+(cd "$kern_snapshot" && git apply --unidiff-zero "$kern_evidence/compiler-snapshot.patch")
+export PYTHONPATH="$kern_snapshot:$kern_evidence:$PWD"
+
+python3 "$kern_evidence/benchmark_kern_adaptive.py" \
+  --output /tmp/kern-adaptive-results.json
+python3 "$kern_evidence/benchmark_kern_symbols.py" \
+  --output /tmp/kern-symbol-results.json
+python3 "$kern_evidence/round2/symbols/benchmark_symbol_tables.py" \
+  data/finetune_csn20k_v2/valid/pairs.jsonl data/finetune_csn20k_v2/train/pairs.jsonl \
+  --output /tmp/kern-improved-symbol-results.json
+python3 "$kern_evidence/round2/grammar/benchmark_reversible_grammar.py" \
+  data/finetune_csn20k_v2/valid/pairs.jsonl data/finetune_csn20k_v2/train/pairs.jsonl \
+  --output /tmp/kern-grammar-results.json
+python3 "$kern_evidence/round2/compact/test_compact_flow.py"
+python3 "$kern_evidence/round2/compact/benchmark_compact_flow.py" \
+  data/finetune_csn20k_v2/valid/pairs.jsonl data/finetune_csn20k_v2/train/pairs.jsonl \
+  --output /tmp/kern-compact-flow-results.json
+```

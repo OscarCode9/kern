@@ -1,0 +1,142 @@
+{
+  "data/finetune_csn20k_v2/valid/pairs.jsonl": {
+    "cases": 1000,
+    "reversible_baseline": {
+      "cl100k_base": 102503,
+      "o200k_base": 104495,
+      "ast_equal": 967
+    },
+    "compact_baseline": {
+      "cl100k_base": 94726,
+      "o200k_base": 96501,
+      "ast_equal": 966
+    },
+    "reversible_separators": {
+      "changed": 366,
+      "programs_with_savings": 366,
+      "cl100k_base_saved": 535,
+      "o200k_base_saved": 633
+    },
+    "compact_separators": {
+      "changed": 412,
+      "programs_with_savings": 412,
+      "cl100k_base_saved": 637,
+      "o200k_base_saved": 696
+    },
+    "compact_aliases": {
+      "programs_with_savings": 284,
+      "cl100k_base_saved": 427,
+      "o200k_base_saved": 414
+    },
+    "compact_combined": {
+      "programs_with_savings": 548,
+      "cl100k_base_saved": 1069,
+      "o200k_base_saved": 1151
+    },
+    "compact_static_aliases": {
+      "ijkxy": {
+        "changed": 733,
+        "cl100k_base_forced_saved": -176,
+        "o200k_base_forced_saved": -165,
+        "programs_with_savings": 194,
+        "cl100k_base_saved": 279,
+        "o200k_base_saved": 269
+      },
+      "axyis": {
+        "changed": 733,
+        "cl100k_base_forced_saved": -226,
+        "o200k_base_forced_saved": -140,
+        "programs_with_savings": 185,
+        "cl100k_base_saved": 273,
+        "o200k_base_saved": 276
+      },
+      "xyznt": {
+        "changed": 733,
+        "cl100k_base_forced_saved": -314,
+        "o200k_base_forced_saved": -247,
+        "programs_with_savings": 174,
+        "cl100k_base_saved": 239,
+        "o200k_base_saved": 238
+      },
+      "k_vsa": {
+        "changed": 725,
+        "cl100k_base_forced_saved": -231,
+        "o200k_base_forced_saved": -199,
+        "programs_with_savings": 204,
+        "cl100k_base_saved": 307,
+        "o200k_base_saved": 287
+      }
+    },
+    "corpus_sha256": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f"
+  },
+  "data/finetune_csn20k_v2/train/pairs.jsonl": {
+    "cases": 19000,
+    "reversible_baseline": {
+      "cl100k_base": 1859355,
+      "o200k_base": 1892650,
+      "ast_equal": 18455
+    },
+    "compact_baseline": {
+      "cl100k_base": 1715473,
+      "o200k_base": 1746216,
+      "ast_equal": 18441
+    },
+    "reversible_separators": {
+      "changed": 6693,
+      "programs_with_savings": 6693,
+      "cl100k_base_saved": 9950,
+      "o200k_base_saved": 11262
+    },
+    "compact_separators": {
+      "changed": 7589,
+      "programs_with_savings": 7589,
+      "cl100k_base_saved": 11787,
+      "o200k_base_saved": 12199
+    },
+    "compact_aliases": {
+      "programs_with_savings": 5325,
+      "cl100k_base_saved": 8558,
+      "o200k_base_saved": 8810
+    },
+    "compact_combined": {
+      "programs_with_savings": 10227,
+      "cl100k_base_saved": 20675,
+      "o200k_base_saved": 22135
+    },
+    "compact_static_aliases": {
+      "ijkxy": {
+        "changed": 13844,
+        "cl100k_base_forced_saved": -2482,
+        "o200k_base_forced_saved": -1663,
+        "programs_with_savings": 3835,
+        "cl100k_base_saved": 5649,
+        "o200k_base_saved": 5824
+      },
+      "axyis": {
+        "changed": 13855,
+        "cl100k_base_forced_saved": -3946,
+        "o200k_base_forced_saved": -2009,
+        "programs_with_savings": 3387,
+        "cl100k_base_saved": 5273,
+        "o200k_base_saved": 5583
+      },
+      "xyznt": {
+        "changed": 13855,
+        "cl100k_base_forced_saved": -4683,
+        "o200k_base_forced_saved": -3060,
+        "programs_with_savings": 3454,
+        "cl100k_base_saved": 5061,
+        "o200k_base_saved": 5228
+      },
+      "k_vsa": {
+        "changed": 13711,
+        "cl100k_base_forced_saved": -3325,
+        "o200k_base_forced_saved": -2195,
+        "programs_with_savings": 4079,
+        "cl100k_base_saved": 6199,
+        "o200k_base_saved": 6329
+      }
+    },
+    "corpus_sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459"
+  }
+}

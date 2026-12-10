@@ -1,0 +1,255 @@
+diff --git a/kern_compiler.py b/kern_compiler.py
+index af10762..9106ae1 100644
+--- a/kern_compiler.py
++++ b/kern_compiler.py
+@@ -173 +173,3 @@ class Parser:
+-        if v == ':' and self.peek().v == ':':
++        if v == ':' and self.peek().v == '~':
++            return self._palindrome_output()
++        if v == ':':
+@@ -265 +267,3 @@ class Parser:
+-        """Whether ``::=~name=value`` preserves a binding and prints."""
++        """Whether compact palindrome output preserves a binding."""
++        if self.peek().v == '~':
++            return self.peek(2).t == 'NAME' and self.peek(3).v == '='
+@@ -267,2 +271 @@ class Parser:
+-            self.cur.v == ':'
+-            and self.peek().v == ':'
++            self.peek().v == ':'
+@@ -276 +279 @@ class Parser:
+-        """Expand ``::=~name=value`` to assignment plus integer palindrome."""
++        """Expand ``:~name=value`` to assignment plus integer palindrome."""
+@@ -278,3 +281,6 @@ class Parser:
+-        self.eat(':')
+-        self.eat('=')
+-        self.eat('~')
++        if self.cur.v == ':':
++            self.eat(':')
++            self.eat('=')
++            self.eat('~')
++        else:
++            self.eat('~')
+@@ -291,0 +298,9 @@ class Parser:
++    def _palindrome_output(self) -> str:
++        """Expand ``:~value`` to an integer palindrome print."""
++        self.eat(':')
++        self.eat('~')
++        value = self._compact_primitive_primary()
++        if self.cur.t not in {'NL', 'EOF'} and self.cur.v not in {';', '}'}:
++            raise SyntaxError("Unexpected token after palindrome output")
++        return f'print(int({value} == {value}[::-1]))'
++
+@@ -297,2 +312,7 @@ class Parser:
+-            and self.peek(2).v == '='
+-            and self.peek(3).v in {'[', '#'}
++            and (
++                self.peek(2).v == '\\'
++                or (
++                    self.peek(2).v == '='
++                    and self.peek(3).v in {'[', '#'}
++                )
++            )
+@@ -305,8 +325,2 @@ class Parser:
+-        self.eat('=')
+-        if self.cur.v == '#':
+-            items = self._compact_digit_items()
+-            if len(items) != 2:
+-                raise SyntaxError(
+-                    "Additive recurrence requires exactly two seeds"
+-                )
+-            first, second = items
++        if self.cur.v == '\\':
++            first, second = '0', '1'
+@@ -314,5 +328,14 @@ class Parser:
+-            self.eat('[')
+-            first = self._expr_until({','})
+-            self.eat(',')
+-            second = self._expr_until({']'})
+-            self.eat(']')
++            self.eat('=')
++            if self.cur.v == '#':
++                items = self._compact_digit_items()
++                if len(items) != 2:
++                    raise SyntaxError(
++                        "Additive recurrence requires exactly two seeds"
++                    )
++                first, second = items
++            else:
++                self.eat('[')
++                first = self._expr_until({','})
++                self.eat(',')
++                second = self._expr_until({']'})
++                self.eat(']')
+@@ -491 +514 @@ class Parser:
+-        """Compile compact output syntax: ``::value`` or ``$iterable``."""
++        """Compile compact output syntax: ``:value`` or ``$iterable``."""
+@@ -496 +519,2 @@ class Parser:
+-            self.eat(':')
++            if self.cur.v == ':':
++                self.eat(':')
+@@ -499 +523 @@ class Parser:
+-            marker = '$' if starred else '::'
++            marker = '$' if starred else ':'
+@@ -789 +813,5 @@ class Parser:
+-                parts.append('sum(' + self._compact_primitive_primary() + ')')
++                if self.cur.t == 'NUM' and self.cur.v.isdigit():
++                    stop = self.eat().v
++                    parts.append(f'sum(range(1, {stop}))')
++                else:
++                    parts.append('sum(' + self._compact_primitive_primary() + ')')
+@@ -846,0 +875,12 @@ class Parser:
++                    self.cur.t == 'NUM'
++                    and self.cur.v.isdigit()
++                    and len(self.cur.v) >= 4
++                    and len(self.cur.v) % 2 == 0
++                    and self.peek().v != ':'
++                ):
++                    digits = self.eat().v
++                    midpoint = len(digits) // 2
++                    left_name, right_name = 'a', 'b'
++                    left = '[' + ', '.join(digits[:midpoint]) + ']'
++                    right = '[' + ', '.join(digits[midpoint:]) + ']'
++                elif (
+diff --git a/kern_transpiler.py b/kern_transpiler.py
+index a6f2a97..f135419 100644
+--- a/kern_transpiler.py
++++ b/kern_transpiler.py
+@@ -5 +5 @@ Convierte código Python a representación Kern compacta usando el módulo ast.
+-Grammar spec v0.4:
++Grammar spec v0.5:
+@@ -23,2 +23,4 @@ Grammar spec v0.4:
+-  ::value / $values             scalar / starred compact output
+-  ::=~x=value                   bind value, then print integer palindrome
++  :value / $values              scalar / starred compact output
++  :~x / :~x=value              print palindrome test; optionally bind x first
++  +/N                           sum(range(1, N)) for a numeric literal N
++  @DIGITS                       equal-half packed single-digit dot product
+@@ -76,0 +79 @@ PREC = {
++    ast.Lambda: -1,     # lambda params: body
+@@ -82,4 +85,4 @@ PREC = {
+-    ast.Await: 13,
+-    ast.Call: 15,
+-    ast.Attribute: 15,
+-    ast.Subscript: 15,
++    ast.Await: 15,
++    ast.Call: 16,
++    ast.Attribute: 16,
++    ast.Subscript: 16,
+@@ -236 +239 @@ class KernEmitter(ast.NodeVisitor):
+-            return f"::=~{name}={self._expr(assign.value)}"
++            return f":~{name}={self._expr(assign.value)}"
+@@ -295,0 +299,8 @@ class KernEmitter(ast.NodeVisitor):
++        count = self._expr(loop.iter.args[0])
++        if (
++            isinstance(assign.value.elts[0], ast.Constant)
++            and assign.value.elts[0].value == 0
++            and isinstance(assign.value.elts[1], ast.Constant)
++            and assign.value.elts[1].value == 1
++        ):
++            return f"${name}\\{count}"
+@@ -297 +308 @@ class KernEmitter(ast.NodeVisitor):
+-        return f"${name}={seeds}\\{self._expr(loop.iter.args[0])}"
++        return f"${name}={seeds}\\{count}"
+@@ -700 +711,4 @@ class KernEmitter(ast.NodeVisitor):
+-            return "::" + self._expr(argument)
++            palindrome = self._compact_integer_palindrome(argument)
++            if palindrome is not None:
++                return ":~" + palindrome[2:]
++            return ":" + self._expr(argument)
+@@ -747 +761,9 @@ class KernEmitter(ast.NodeVisitor):
+-        return self._expr(node.value) + "." + node.attr
++        receiver = self._expr_with_parens(node.value, node)
++        # Bare decimal integers would merge with the attribute dot (1.real).
++        if (
++            isinstance(node.value, ast.Constant)
++            and isinstance(node.value.value, int)
++            and not isinstance(node.value.value, bool)
++        ):
++            receiver = "(" + receiver + ")"
++        return receiver + "." + node.attr
+@@ -772 +794 @@ class KernEmitter(ast.NodeVisitor):
+-        return self._expr(node.value) + "[" + inner + "]"
++        return self._expr_with_parens(node.value, node) + "[" + inner + "]"
+@@ -791 +813 @@ class KernEmitter(ast.NodeVisitor):
+-        # Left child: needs parens if its prec < my prec
++        # Power is right-associative: a left-nested power needs grouping too.
+@@ -794 +816 @@ class KernEmitter(ast.NodeVisitor):
+-        if lp < my_prec:
++        if lp < my_prec or (is_pow and lp == my_prec):
+@@ -800,2 +822,7 @@ class KernEmitter(ast.NodeVisitor):
+-        threshold = my_prec if is_pow else my_prec
+-        if rp < threshold or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp)):
++        # Python allows arithmetic unary operators directly on power's right.
++        unary_power_operand = is_pow and isinstance(node.right, ast.UnaryOp) and isinstance(
++            node.right.op, (ast.UAdd, ast.USub, ast.Invert)
++        )
++        if not unary_power_operand and (
++            rp < my_prec or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp))
++        ):
+@@ -841,0 +869,2 @@ class KernEmitter(ast.NodeVisitor):
++        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
++            return 3
+@@ -846 +875 @@ class KernEmitter(ast.NodeVisitor):
+-        return PREC.get(type(node), 15)
++        return PREC.get(type(node), 16)
+@@ -850,0 +880,4 @@ class KernEmitter(ast.NodeVisitor):
++        # Keep negated arithmetic/comparisons grouped: expression braces inside
++        # an if/while condition must not be mistaken for a Kern suite opener.
++        if isinstance(node.op, ast.Not) and self._node_prec(node.operand) < PREC[ast.UnaryOp]:
++            operand = "(" + self._expr(node.operand) + ")"
+@@ -895,3 +928 @@ class KernEmitter(ast.NodeVisitor):
+-        func = self._expr(node.func)
+-        if isinstance(node.func, ast.Lambda):
+-            func = "(" + func + ")"
++        func = self._expr_with_parens(node.func, node)
+@@ -1021,0 +1053,19 @@ class KernEmitter(ast.NodeVisitor):
++        if (
++            left_name == "a"
++            and right_name == "b"
++            and isinstance(left_arg, ast.List)
++            and isinstance(right_arg, ast.List)
++            and len(left_arg.elts) == len(right_arg.elts)
++            and len(left_arg.elts) >= 2
++            and all(
++                isinstance(item, ast.Constant)
++                and isinstance(item.value, int)
++                and not isinstance(item.value, bool)
++                and 0 <= item.value <= 9
++                for item in (*left_arg.elts, *right_arg.elts)
++            )
++        ):
++            return "@" + "".join(
++                str(item.value)
++                for item in (*left_arg.elts, *right_arg.elts)
++            )
+@@ -1070,0 +1121,15 @@ class KernEmitter(ast.NodeVisitor):
++                argument = node.args[0]
++                if (
++                    isinstance(argument, ast.Call)
++                    and isinstance(argument.func, ast.Name)
++                    and argument.func.id == "range"
++                    and not argument.keywords
++                    and len(argument.args) == 2
++                    and isinstance(argument.args[0], ast.Constant)
++                    and argument.args[0].value == 1
++                    and isinstance(argument.args[1], ast.Constant)
++                    and isinstance(argument.args[1].value, int)
++                    and not isinstance(argument.args[1].value, bool)
++                    and argument.args[1].value >= 0
++                ):
++                    return "+/" + self._expr(argument.args[1])
+@@ -1158,3 +1223,8 @@ class KernEmitter(ast.NodeVisitor):
+-        return (self._expr(node.body) + " if " +
+-                self._expr(node.test) + " else " +
+-                self._expr(node.orelse))
++        body = self._expr_with_parens(node.body, node)
++        test = self._expr_with_parens(node.test, node)
++        # Only the else arm accepts an ungrouped conditional expression.
++        if isinstance(node.body, ast.IfExp):
++            body = "(" + body + ")"
++        if isinstance(node.test, ast.IfExp):
++            test = "(" + test + ")"
++        return body + " if " + test + " else " + self._expr_with_parens(node.orelse, node)
+@@ -1293 +1363 @@ class KernEmitter(ast.NodeVisitor):
+-        return "await " + self._expr(node.value)
++        return "await " + self._expr_with_parens(node.value, node)
