@@ -1,0 +1,58 @@
+{
+  "python": "3.14.6",
+  "tiktoken": "0.14.0",
+  "code_sha256": {
+    "repeats.py": "48d4b8c8c95b4d15ec018a9d2979b9679c288f07150fc69becdd0d77ff367b48",
+    "benchmark_repeats.py": "f4064dc58d471cbaeecf4f9a5f9a691cc12673afde3e2b54f0f779675bd13850",
+    "kern_transpiler.py": "e2e300fc909d15f16d6ae1e17f7541834fc4444837151c2e9779b59e7f306fab",
+    "kern_compiler.py": "a4f375f57f0cc350d865b9ee2a9d701bbfa000b0166718c7f7e5e70d8bd0d3fd",
+    "benchmark_symbol_tables.py": "738ab38db5c30520460202cf5ba1abcdc9ce4b34186b870c10835075f926748c"
+  },
+  "results": [
+    {
+      "input": "data/finetune_csn20k_v2/train/pairs.jsonl",
+      "sha256": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459",
+      "cases": 19000,
+      "roundtrip": {
+        "ast_equal": 18455,
+        "ast_different": 545
+      },
+      "tokens_on_matching_programs": {
+        "kern": {
+          "cl100k_base": 1780067,
+          "o200k_base": 1812165
+        },
+        "previous": {
+          "cl100k_base": 1695805,
+          "o200k_base": 1724529
+        },
+        "initials": {
+          "cl100k_base": 1680350,
+          "o200k_base": 1708185
+        },
+        "copies": {
+          "cl100k_base": 1656294,
+          "o200k_base": 1683086
+        },
+        "selected": {
+          "cl100k_base": 1645063,
+          "o200k_base": 1671511
+        }
+      },
+      "fewer_than_previous": {
+        "kern": 0,
+        "previous": 0,
+        "initials": 4452,
+        "copies": 2739,
+        "selected": 5754
+      },
+      "worse_on_either_tokenizer": {
+        "kern": 6256,
+        "previous": 0,
+        "initials": 0,
+        "copies": 0,
+        "selected": 0
+      }
+    }
+  ]
+}
