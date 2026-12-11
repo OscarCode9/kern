@@ -2,7 +2,7 @@
   "year": 2026,
   "python_version": "3.14.6",
   "tiktoken_version": "0.14.0",
-  "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. December packs the October output and counts the entire header; its decoder must recover the original Kern text exactly on each selected program.",
+  "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. Both December prototypes pack the October output. Counts include all headers and references. Each selected encoding must recover the exact October Kern text.",
   "inputs": [
     {
       "path": "data/finetune_csn20k_v2/valid/pairs.jsonl",
@@ -74,6 +74,17 @@
       "tokens_on_common_cases": {
         "cl100k_base": 1620598,
         "o200k_base": 1648509
+      }
+    },
+    {
+      "date": "Dec 11",
+      "label": "Repeat packing",
+      "prototype": true,
+      "based_on": "v0.5 snapshot and symbol table",
+      "ast_matches_on_all_inputs": 19422,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1572536,
+        "o200k_base": 1598270
       }
     }
   ]

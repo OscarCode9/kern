@@ -17,8 +17,9 @@ counts include comments and docstrings from the benchmark inputs.
 | Aug 1 · Public build | 1,696,189 | 51.29% | 1,727,381 | 50.59% |
 | Oct 5 · Kern v0.5 snapshot | 1,696,183 | 51.29% | 1,727,375 | 50.59% |
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
+| Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
 
-![Kern token counts at five checkpoints as a percentage of original Python on the same programs. The dashed segment marks the December prototype.](benchmark_results/kern-token-savings-history.png)
+![Kern token counts at six checkpoints as a percentage of original Python on the same programs. The dashed line marks the December prototypes.](benchmark_results/kern-token-savings-history.png)
 
 [Matched benchmark data and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
 

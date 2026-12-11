@@ -39,8 +39,8 @@ We re-encoded the same 20,000 input programs with four Kern compiler revisions.
 The comparison uses the 18,384 programs that compiled and matched the
 normalized original Python AST in all four revisions. The reference is the
 verbatim Python source from those same programs, including its comments and
-docstrings. December applies the improved symbol table to the October
-snapshot, counts the entire header, and recovers the exact October Kern text.
+docstrings. Both December prototypes encode the October output and recover the exact
+Kern text. Their totals include all headers and copy references.
 
 | Version or checkpoint | `cl100k_base` tokens | Fewer vs. Python | `o200k_base` tokens | Fewer vs. Python |
 |---|---:|---:|---:|---:|
@@ -50,6 +50,7 @@ snapshot, counts the entire header, and recovers the exact October Kern text.
 | Aug 1 · Public build | 1,696,189 | 51.29% | 1,727,381 | 50.59% |
 | Oct 5 · Kern v0.5 snapshot | 1,696,183 | 51.29% | 1,727,375 | 50.59% |
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
+| Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
 
 The [benchmark JSON](../kern-token-savings-history.json) records the compiler
 revisions, totals, input hashes, and count of valid round trips for each build.
