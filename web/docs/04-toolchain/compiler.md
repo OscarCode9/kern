@@ -13,10 +13,23 @@ cat input.kern | python3 kern_compiler.py
 
 ## Core Behavior
 
-1. Lexes Kern tokens.
+1. Expands recognized packing headers, then lexes the Kern tokens.
 2. Parses statements and expressions with block-aware rules.
 3. Reconstructs Python indentation and block structure.
 4. Outputs readable Python source.
+
+## Packed input
+
+The compiler detects a packing header at the start of a file or request. It
+restores copy references, word or path initials, and symbol-table aliases in
+that order before parsing. Decoding uses the standard library and requires
+no tokenizer or CLI flag. The compiler accepts ordinary Kern and the original
+symbol-table and repeat formats.
+
+Packed input and each expansion are limited to 8,000,000 characters by default.
+Python callers can pass `max_packed_chars` to `compile_kern` to change this
+limit. The encoder returns ordinary Kern when the input would exceed the
+default expansion limit.
 
 ## Suite and EOF Rules
 

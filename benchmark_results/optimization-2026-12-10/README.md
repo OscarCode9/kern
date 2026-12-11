@@ -40,7 +40,8 @@ The comparison uses the 18,384 programs that compiled and matched the
 normalized original Python AST in all four revisions. The reference is the
 verbatim Python source from those same programs, including its comments and
 docstrings. Both December prototypes encode the October output and recover the exact
-Kern text. Their totals include all headers and copy references.
+Kern text. Their totals include all headers and copy references. The integrated
+row runs the public Python API on the same programs using the public grammar.
 
 | Version or checkpoint | `cl100k_base` tokens | Fewer vs. Python | `o200k_base` tokens | Fewer vs. Python |
 |---|---:|---:|---:|---:|
@@ -51,6 +52,7 @@ Kern text. Their totals include all headers and copy references.
 | Oct 5 · Kern v0.5 snapshot | 1,696,183 | 51.29% | 1,727,375 | 50.59% |
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
 | Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
+| Dec 11 · Integrated Kern (`packed=True`) | 1,572,542 | 54.84% | 1,598,276 | 54.28% |
 
 The [benchmark JSON](../kern-token-savings-history.json) records the compiler
 revisions, totals, input hashes, and count of valid round trips for each build.

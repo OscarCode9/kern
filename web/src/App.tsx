@@ -258,6 +258,7 @@ function fileBadge(path: string): string {
 function App() {
   const [pythonCode, setPythonCode] = useState(STARTER_PYTHON)
   const [kernCode, setKernCode] = useState(STARTER_KERN)
+  const [packed, setPacked] = useState(false)
   const [busy, setBusy] = useState<Direction | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
@@ -426,7 +427,7 @@ function App() {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: source }),
+        body: JSON.stringify(direction === 'python-to-kern' ? { code: source, packed } : { code: source }),
       })
 
       const payload = (await res.json().catch(() => null)) as
@@ -542,6 +543,11 @@ function App() {
         <section className="panel editor-panel">
           <div className="panel-head">
             <h2>Python</h2>
+            <label>
+              <input type="checkbox" checked={packed} disabled={busy !== null}
+                onChange={(event) => setPacked(event.target.checked)} />
+              Pack repeated text
+            </label>
             <button
               className="btn primary"
               onClick={() => void convert('python-to-kern')}

@@ -11,9 +11,10 @@ import subprocess
 import sys
 import warnings
 from collections import Counter
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import tiktoken
 
@@ -85,12 +86,13 @@ def matching_output(codec, source, expected, shape):
     return encoded if shape(tree) == expected else None
 
 
-def measure(paths, codecs, stages, repeats, counts):
+def measure(paths, codecs, stages, repeats, integrated_codec, counts):
     shape = repeats.symbols.shape
     inputs = []
     matched = [0] * len(codecs)
     python_tokens = Counter()
-    totals = [Counter() for _ in range(len(codecs) + 2)]
+    totals = [Counter() for _ in range(len(codecs) + 3)]
+    integrated_matches = 0
     verified_prototypes = 0
     for path in paths:
         digest = hashlib.sha256()
@@ -110,7 +112,12 @@ def measure(paths, codecs, stages, repeats, counts):
                         raise ValueError("Prototype input differs from the matched October output")
                     candidates.extend((versions["previous"], versions["selected"]))
                     verified_prototypes += 1
+                packed = matching_output(integrated_codec, source, expected, shape)
+                integrated_matches += packed is not None
                 if all(output is not None for output in candidates):
+                    if packed is None:
+                        raise ValueError("Integrated packed mode failed on a historical common case")
+                    candidates.append(packed)
                     common += 1
                     python_tokens.update(dict(zip(TOKENIZERS, counts(source), strict=True)))
                     for total, output in zip(totals, candidates, strict=True):
@@ -121,7 +128,12 @@ def measure(paths, codecs, stages, repeats, counts):
 
     stages.append({"date": "Dec 10", "label": "Symbol table", "prototype": True, "based_on": "v0.5 snapshot"})
     stages.append({"date": "Dec 11", "label": "Repeat packing", "prototype": True, "based_on": "v0.5 snapshot and symbol table"})
-    matched.extend((verified_prototypes, verified_prototypes))
+    stages.append({
+        "date": "Dec 11", "label": "Packed mode", "based_on": "public compiler",
+        "code_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+                        for name in ("kern_compiler.py", "kern_transpiler.py", "kern_packing.py")},
+    })
+    matched.extend((verified_prototypes, verified_prototypes, integrated_matches))
     for stage, total, matches in zip(stages, totals, matched, strict=True):
         stage["ast_matches_on_all_inputs"] = matches
         stage["tokens_on_common_cases"] = dict(total)
@@ -141,13 +153,21 @@ def main():
 
     with TemporaryDirectory(prefix="kern-history-") as temp, warnings.catch_warnings():
         warnings.simplefilter("ignore", (SyntaxWarning, DeprecationWarning))
-        codecs, stages, repeats = load_revisions(Path(temp))
-        inputs, python_tokens = measure(args.inputs, codecs, stages, repeats, counts)
+        # Historical snapshots use the same module names as the installed toolchain.
+        # Keep their module references for measurement, then restore normal imports.
+        with patch.dict(sys.modules), patch.object(sys, "path", sys.path.copy()):
+            codecs, stages, repeats = load_revisions(Path(temp))
+        sys.path.insert(0, str(ROOT))
+        from kern_transpiler import transpile
+        from kern_compiler import compile_kern
+
+        integrated = (partial(transpile, packed=True), compile_kern)
+        inputs, python_tokens = measure(args.inputs, codecs, stages, repeats, integrated, counts)
     report = {
         "year": 2026,
         "python_version": platform.python_version(),
         "tiktoken_version": tiktoken.__version__,
-        "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. Both December prototypes pack the October output. Counts include all headers and references. Each selected encoding must recover the exact October Kern text.",
+        "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. Both December prototypes pack the October output. Counts include all headers and references. Each selected prototype encoding must recover the exact October Kern text. The integrated row calls the public transpile(packed=True) and compile_kern() on the same common programs.",
         "inputs": inputs,
         "input_cases": sum(row["input_cases"] for row in inputs),
         "common_cases": sum(row["common_cases"] for row in inputs),

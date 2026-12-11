@@ -22,7 +22,7 @@ La copia de fragmentos produjo el mayor ahorro por sí sola. Los alias mejoraron
 
 Se retranspilaron 1.000 programas de validación y 19.000 de entrenamiento del corpus local CodeSearchNet. Se comprobó la recuperación exacta de cada variante generada. Los totales incluyen solo los programas cuyo Python reconstruido compiló y coincidió con el árbol sintáctico normalizado del original. La normalización del proyecto elimina las sentencias que contienen únicamente un literal de cadena. Los otros 578 programas ya diferían en Kern reversible. La prueba inspecciona y compila el código del corpus sin ejecutarlo.
 
-Es un formato experimental que requiere un decodificador compartido. La medición cubre la longitud del programa codificado. La capacidad de un modelo para leer o generar este formato directamente y el costo de enseñárselo quedan pendientes de evaluación.
+Esta medición corresponde al prototipo de octubre con la compresión experimental de diciembre. El modo integrado se activa con `transpile(source, packed=True)` y se decodifica con `compile_kern()`. La tabla principal mide también esta implementación sobre los 18.384 programas comunes. [Comparación con Python](../../README.md#original-python-as-the-reference). La medición cubre la longitud del programa codificado. La capacidad de un modelo para leer o generar este formato directamente y el costo de enseñárselo quedan pendientes de evaluación.
 
 ## Reproducción
 

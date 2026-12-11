@@ -52,7 +52,7 @@ def main():
         range(len(stages)),
         [f'{stage["date"].upper()}\n{stage["label"]}' for stage in stages],
     )
-    ax.tick_params(axis="both", colors=IVORY, labelsize=12, length=5, pad=7)
+    ax.tick_params(axis="both", colors=IVORY, labelsize=11, length=5, pad=7)
     ax.yaxis.set_major_locator(MultipleLocator(10))
     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
     ax.grid(axis="y", color="white", linewidth=1.3, zorder=1)
@@ -64,15 +64,15 @@ def main():
         edge.set_linewidth(1.15)
     ax.set_ylabel("Tokens used (% of original Python)", color=IVORY, fontsize=14, labelpad=10)
 
-    first_prototype = next(i for i, stage in enumerate(stages) if stage.get("prototype"))
     for tokenizer, offset, color, marker_fill in (
         ("cl100k_base", -.035, "#ac2923", RED),
         ("o200k_base", .035, "#4d4b44", "#fff9e9"),
     ):
         x = np.arange(len(stages)) + offset
         y = relative_tokens[tokenizer]
-        ax.plot(x[:first_prototype], y[:first_prototype], color=color, linewidth=2.1, zorder=3)
-        ax.plot(x[first_prototype - 1:], y[first_prototype - 1:], color=color, linestyle=(0, (4, 2)), linewidth=2.1, zorder=3)
+        for i in range(1, len(stages)):
+            style = (0, (4, 2)) if stages[i].get("prototype") else "-"
+            ax.plot(x[i-1:i+1], y[i-1:i+1], color=color, linewidth=2.1, linestyle=style, zorder=3)
         ax.scatter(x, y, s=80, facecolor=marker_fill, edgecolor=color, linewidth=1.4, zorder=4)
     for index, value in enumerate(relative_tokens["cl100k_base"]):
         label = f"{value:.1f}%"
