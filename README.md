@@ -2,6 +2,8 @@
 
 Kern is a compact, reversible representation of Python designed for LLM workflows.
 
+Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed input.py` to compress repeated names, paths and text. Encoding requires `tiktoken`. The compiler recognizes packed input automatically. [Packed output guide](web/docs/04-toolchain/transpiler.md#packed-output)
+
 ## Progress from the first version
 
 ### Original Python as the reference
@@ -17,8 +19,10 @@ counts include comments and docstrings from the benchmark inputs.
 | Aug 1 · Public build | 1,696,189 | 51.29% | 1,727,381 | 50.59% |
 | Oct 5 · Kern v0.5 snapshot | 1,696,183 | 51.29% | 1,727,375 | 50.59% |
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
+| Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
+| Dec 11 · Integrated Kern (`packed=True`) | 1,572,542 | 54.84% | 1,598,276 | 54.28% |
 
-![Kern token counts at five checkpoints as a percentage of original Python on the same programs. The dashed segment marks the December prototype.](benchmark_results/kern-token-savings-history.png)
+![Kern token counts at seven checkpoints as a percentage of original Python on the same programs. The dashed line marks the December prototypes.](benchmark_results/kern-token-savings-history.png)
 
 [Matched benchmark data and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
 
@@ -37,6 +41,7 @@ counts include comments and docstrings from the benchmark inputs.
 | Dec 10, 2026 | **Adaptive separators and aliases · Prototype** | **10,485 / 11,895** fewer tokens in reversible mode; **21,744 / 23,286** fewer in compact mode on 20,000 local pairs. | [Adaptive experiment](benchmark_results/optimization-2026-12-10/README.md#results) |
 | Dec 10, 2026 | **Reversible symbol tables · Prototype** | Improved packing saved **88,720 / 92,305** tokens (**4.72% / 4.83%**) on the 19,422 AST-matching reversible programs, including the header. That's **34,711 / 36,701** more than the first table. All 20,000 packed outputs round-tripped to the original Kern text. | [Symbol-table experiment](benchmark_results/optimization-2026-12-10/round2/symbols/README.md) |
 | Dec 10, 2026 | **Grammar shorthand and compact control flow · Prototypes** | Per-program selection saved **7,347 / 7,167** tokens for reversible grammar shorthand and **1,268 / 1,651** for compact control flow on the same 20,000-pair corpus. | [Grammar](benchmark_results/optimization-2026-12-10/round2/grammar/README.md) · [Compact flow](benchmark_results/optimization-2026-12-10/round2/compact/README.md) |
+| Dec 11, 2026 | **Reversible repeat compression · Prototype** | Saved an additional **54,247 / 56,641 tokens (3.03% / 3.11%)** over the Dec 10 symbol table on 19,422 AST-matching programs. Token counts fell on 6,060 programs and rose on zero with either tokenizer. | [Results and reproduction](benchmark_results/optimization-2026-12-11/README.md) |
 
 Paired counts use `cl100k_base` / `o200k_base` unless the row names a native
 tokenizer. Each figure uses the corpus and baseline shown in its row. The

@@ -52,7 +52,7 @@ def main():
         range(len(stages)),
         [f'{stage["date"].upper()}\n{stage["label"]}' for stage in stages],
     )
-    ax.tick_params(axis="both", colors=IVORY, labelsize=12, length=5, pad=7)
+    ax.tick_params(axis="both", colors=IVORY, labelsize=11, length=5, pad=7)
     ax.yaxis.set_major_locator(MultipleLocator(10))
     ax.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=0))
     ax.grid(axis="y", color="white", linewidth=1.3, zorder=1)
@@ -70,8 +70,9 @@ def main():
     ):
         x = np.arange(len(stages)) + offset
         y = relative_tokens[tokenizer]
-        ax.plot(x[:-1], y[:-1], color=color, linewidth=2.1, zorder=3)
-        ax.plot(x[-2:], y[-2:], color=color, linestyle=(0, (4, 2)), linewidth=2.1, zorder=3)
+        for i in range(1, len(stages)):
+            style = (0, (4, 2)) if stages[i].get("prototype") else "-"
+            ax.plot(x[i-1:i+1], y[i-1:i+1], color=color, linewidth=2.1, linestyle=style, zorder=3)
         ax.scatter(x, y, s=80, facecolor=marker_fill, edgecolor=color, linewidth=1.4, zorder=4)
     for index, value in enumerate(relative_tokens["cl100k_base"]):
         label = f"{value:.1f}%"
@@ -93,7 +94,7 @@ def main():
     panel.text(.084, .771, "Every revision compiled back to the\nsame normalized Python AST.",
                transform=panel.transAxes, fontsize=11.4, color=INK, va="top", linespacing=1.3)
     panel.plot([.084, .916], [.60, .60], color="#c7beaa", linewidth=1, transform=panel.transAxes)
-    panel.text(.084, .542, "Python → December", transform=panel.transAxes,
+    panel.text(.084, .542, "Python → Dec 11", transform=panel.transAxes,
                fontsize=16, weight="bold", color=INK, va="top")
     for index, tokenizer in enumerate(TOKENIZERS):
         y = .448 - index * .185
@@ -108,13 +109,13 @@ def main():
     legend = (
         Line2D([], [], color="#ff726b", marker="o", markerfacecolor=RED, label="cl100k_base"),
         Line2D([], [], color="#ded9cd", marker="o", markerfacecolor="#fff9e9", label="o200k_base"),
-        Line2D([], [], color="#ded9cd", linestyle=(0, (4, 2)), label="December symbol-table prototype"),
+        Line2D([], [], color="#ded9cd", linestyle=(0, (4, 2)), label="December prototypes"),
     )
     fig.legend(
         handles=legend, loc="lower left", bbox_to_anchor=(.087, .078), ncol=3,
         frameon=False, fontsize=12, labelcolor=IVORY, borderaxespad=0,
     )
-    fig.text(.089, .043, "Original Python includes comments and docstrings. December counts the entire table header.",
+    fig.text(.089, .043, "Original Python includes comments and docstrings. December totals include all headers and references.",
              fontsize=11, color="#d9d5cc")
 
     fig.savefig(RESULTS / "kern-token-savings-history.png", dpi=150, metadata={"Title": "Kern token use over time"})

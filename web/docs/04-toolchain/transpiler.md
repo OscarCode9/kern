@@ -11,6 +11,32 @@ python3 kern_transpiler.py input.py
 cat input.py | python3 kern_transpiler.py
 ```
 
+## Packed output
+
+Install `tiktoken` to encode packed programs. The first run loads the
+`cl100k_base` and `o200k_base` vocabularies. The encoder counts the entire
+output, including headers. It uses a packed representation when at least one
+count drops and the other stays equal or drops. Short programs often keep
+their ordinary spelling.
+
+```bash
+python3 -m pip install tiktoken
+python3 kern_transpiler.py --packed input.py | python3 kern_compiler.py
+```
+
+```python
+from kern_transpiler import transpile
+from kern_compiler import compile_kern
+
+packed = transpile("def f(frames): return frames.completed_count, frames.failed_count, frames.completed_count, frames.failed_count", packed=True)
+restored_python = compile_kern(packed)
+```
+
+`packed=True` works with either setting of `compact`. Packing recovers the
+exact text emitted by that setting. Kern Studio exposes it as **Pack repeated
+text** in the Python editor. API clients can send `"packed": true` alongside
+`"code"` to `POST /api/convert/python-to-kern`.
+
 ## Core Behavior
 
 1. Parses Python with `ast.parse`.

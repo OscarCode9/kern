@@ -1316,17 +1316,23 @@ class KernEmitter(ast.NodeVisitor):
 
 # ── Public API ─────────────────────────────────────────────────────
 
-def transpile(source: str, compact: bool = False) -> str:
-    """Convert Python to Kern, optionally alpha-renaming private locals."""
-    return KernEmitter().transpile(source, compact=compact)
+def transpile(source: str, compact: bool = False, *, packed: bool = False) -> str:
+    """Emit Kern, optionally compacting locals or packing repeated text."""
+    raw = KernEmitter().transpile(source, compact=compact)
+    if packed:
+        from kern_packing import pack_kern
+
+        return pack_kern(raw)
+    return raw
 
 
 # ── CLI ────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        with open(sys.argv[1]) as f:
-            src = f.read()
-    else:
-        src = sys.stdin.read()
-    print(transpile(src))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Convert Python source to Kern.")
+    parser.add_argument("file", nargs="?", type=argparse.FileType("r"), default=sys.stdin)
+    parser.add_argument("--packed", action="store_true", help="pack repeated text using tiktoken")
+    args = parser.parse_args()
+    print(transpile(args.file.read(), packed=args.packed))

@@ -29,6 +29,10 @@ class ConvertRequest(BaseModel):
     code: str = Field(min_length=1)
 
 
+class PythonToKernRequest(ConvertRequest):
+    packed: bool = False
+
+
 class ConvertResponse(BaseModel):
     code: str
 
@@ -120,7 +124,7 @@ def read_data_file(path: str = Query(min_length=1)) -> FileContentResponse:
 
 
 @app.post("/api/convert/python-to-kern", response_model=ConvertResponse)
-def python_to_kern(payload: ConvertRequest) -> ConvertResponse:
+def python_to_kern(payload: PythonToKernRequest) -> ConvertResponse:
     try:
         out = transpile(payload.code)
     except SyntaxError as exc:
@@ -134,6 +138,13 @@ def python_to_kern(payload: ConvertRequest) -> ConvertResponse:
             detail="Conversion produced unsupported markers. Source uses syntax not yet supported by Kern transpiler.",
         )
 
+    if payload.packed:
+        from kern_packing import pack_kern
+
+        try:
+            out = pack_kern(out)
+        except (ImportError, OSError) as exc:
+            raise HTTPException(status_code=503, detail="Packed encoding is unavailable.") from exc
     return ConvertResponse(code=out)
 
 

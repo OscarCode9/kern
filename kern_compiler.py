@@ -1043,8 +1043,15 @@ class Parser:
 
 
 # ── Public API ────────────────────────────────────────────────────────
-def compile_kern(source: str) -> str:
+DEFAULT_MAX_PACKED_CHARS = 8_000_000
+
+
+def compile_kern(source: str, *, max_packed_chars: int | None = DEFAULT_MAX_PACKED_CHARS) -> str:
     """Compile Kern source code back to Python."""
+    if source.startswith("`"):
+        from kern_packing import unpack_kern
+
+        source = unpack_kern(source, max_chars=max_packed_chars)
     tokens = _lex(source)
     return Parser(tokens).compile()
 

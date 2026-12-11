@@ -2,7 +2,7 @@
   "year": 2026,
   "python_version": "3.14.6",
   "tiktoken_version": "0.14.0",
-  "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. December packs the October output and counts the entire header; its decoder must recover the original Kern text exactly on each selected program.",
+  "protocol": "A program contributes to every total only when all four Kern revisions reconstruct the same normalized Python AST and the decoded code compiles. The Python reference is the verbatim source field, including comments and docstrings. Corpus code is never executed. Both December prototypes pack the October output. Counts include all headers and references. Each selected prototype encoding must recover the exact October Kern text. The integrated row calls the public transpile(packed=True) and compile_kern() on the same common programs.",
   "inputs": [
     {
       "path": "data/finetune_csn20k_v2/valid/pairs.jsonl",
@@ -74,6 +74,32 @@
       "tokens_on_common_cases": {
         "cl100k_base": 1620598,
         "o200k_base": 1648509
+      }
+    },
+    {
+      "date": "Dec 11",
+      "label": "Repeat packing",
+      "prototype": true,
+      "based_on": "v0.5 snapshot and symbol table",
+      "ast_matches_on_all_inputs": 19422,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1572536,
+        "o200k_base": 1598270
+      }
+    },
+    {
+      "date": "Dec 11",
+      "label": "Packed mode",
+      "based_on": "public compiler",
+      "code_sha256": {
+        "kern_compiler.py": "757102eb9a7743b367c2974cedad02c5b3ce167df7c7cf60f7b858b2c45abf38",
+        "kern_transpiler.py": "ac791f54597469ca37c8d967693767beda258d19b4d64402db3c602a5dd1a2af",
+        "kern_packing.py": "67d7aa332837c8a0d417be8b91bee50a4d17a9c9172b1539015459054d5dc462"
+      },
+      "ast_matches_on_all_inputs": 19271,
+      "tokens_on_common_cases": {
+        "cl100k_base": 1572542,
+        "o200k_base": 1598276
       }
     }
   ]
