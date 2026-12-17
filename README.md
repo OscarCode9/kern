@@ -4,7 +4,21 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed input.py` to compress repeated names, paths and text. Encoding requires `tiktoken`. The compiler recognizes packed input automatically. [Packed output guide](web/docs/04-toolchain/transpiler.md#packed-output)
 
-**[Run the employee API](examples/empleados/README.md)** · Compile [Kern](examples/empleados/api.kern) into [Python](examples/empleados/api.py) and try five FastAPI endpoints backed by SQLite. All five [tests](test_empleados.py) passed, including HTTP requests and persistence across server restarts. [Token counts for this example](examples/empleados/README.md#tokens-del-ejemplo)
+## Employee CRUD API
+
+For this FastAPI and SQLite example, the editable Kern file uses **2 fewer tokens**
+with `cl100k_base` and **2 more** with `o200k_base` than the generated Python.
+Packing the same program saves 99 and 96 tokens, respectively.
+
+| Representation | `cl100k_base` tokens | Change vs. Python | `o200k_base` tokens | Change vs. Python |
+|---|---:|---:|---:|---:|
+| Generated Python [`api.py`](examples/empleados/api.py) | 702 | 0% | 694 | 0% |
+| Editable Kern [`api.kern`](examples/empleados/api.kern) | 700 | −0.28% | 696 | +0.29% |
+| Kern from `transpile(source)` | 658 | −6.27% | 654 | −5.76% |
+| Kern from `transpile(source, packed=True)` | 603 | −14.10% | 598 | −13.83% |
+
+All five [tests](test_empleados.py) passed, including HTTP requests and persistence
+across server restarts. [Run the API](examples/empleados/README.md) · [Reproduce the counts](examples/empleados/README.md#tokens-del-ejemplo)
 
 ## Progress from the first version
 
