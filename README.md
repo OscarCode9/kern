@@ -4,21 +4,7 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed input.py` to compress repeated names, paths and text. Encoding requires `tiktoken`. The compiler recognizes packed input automatically. [Packed output guide](web/docs/04-toolchain/transpiler.md#packed-output)
 
-## Employee CRUD API
-
-For this FastAPI and SQLite example, the editable Kern file uses **2 fewer tokens**
-with `cl100k_base` and **2 more** with `o200k_base` than the generated Python.
-Packing the same program saves 99 and 96 tokens, respectively.
-
-| Representation | `cl100k_base` tokens | Change vs. Python | `o200k_base` tokens | Change vs. Python |
-|---|---:|---:|---:|---:|
-| Generated Python [`api.py`](examples/empleados/api.py) | 702 | 0% | 694 | 0% |
-| Editable Kern [`api.kern`](examples/empleados/api.kern) | 700 | −0.28% | 696 | +0.29% |
-| Kern from `transpile(source)` | 658 | −6.27% | 654 | −5.76% |
-| Kern from `transpile(source, packed=True)` | 603 | −14.10% | 598 | −13.83% |
-
-All five [tests](test_empleados.py) passed, including HTTP requests and persistence
-across server restarts. [Run the API](examples/empleados/README.md) · [Reproduce the counts](examples/empleados/README.md#tokens-del-ejemplo)
+[Employee CRUD API](#employee-crud-api) · [Results vs. generated Python](#generated-python-as-the-reference) · [Reproduce the Dec 17 measurements](benchmark_results/optimization-2026-12-17/README.md)
 
 ## Progress from the first version
 
@@ -40,22 +26,64 @@ counts include comments and docstrings from the benchmark inputs.
 | Dec 17 · Local prototype | 1,445,388 | 58.49% | 1,468,537 | 57.99% |
 | Dec 17 · Prototype with shared dictionary | **1,320,304** | **62.09%** | **1,334,390** | **61.83%** |
 
-The Dec 17 prototypes use **8.09% / 8.12% fewer tokens** than `packed=True` using only
-the current file, or **16.04% / 16.51% fewer** with a 512-entry dictionary installed
-in the decoder. The dictionary was learned from 17,467 of these programs. On the
-other 917, the shared version saved **16.05% / 16.54%** over `packed=True`.
-The measurements cover encoded text. Direct model comprehension remains untested.
+On the same programs, the Dec 17 shared prototype saves **62.09%** against original
+Python and **32.61%** against generated Python with `cl100k_base`. The gap reflects
+the comments, docstrings and formatting already removed or changed by the compiler.
 
-![Kern token use at nine checkpoints. The shared prototype uses 37.9% of the original Python tokens with cl100k_base.](benchmark_results/kern-token-savings-history.png)
+![Kern savings with cl100k_base across nine checkpoints. From March to December, savings grew from 47.9% to 62.1% against original Python and from 7.4% to 32.6% against generated Python.](benchmark_results/kern-token-savings-history.png)
 
-[Historical measurements](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history) · [Dec 17 code, dictionary cost and reproduction](benchmark_results/optimization-2026-12-17/README.md)
+### Generated Python as the reference
 
-### Project milestones and other benchmarks
+This comparison uses the same 18,384 programs and the same Kern token counts.
+The reference is now the Python emitted by the Dec 11 compiler, including one
+final newline per file. The employee API below uses this same convention.
+
+| Representation | `cl100k_base` tokens | Fewer vs. generated Python | `o200k_base` tokens | Fewer vs. generated Python |
+|---|---:|---:|---:|---:|
+| **Generated Python (reference)** | **1,959,248** | **0%** | **1,981,150** | **0%** |
+| Standard Kern | 1,696,189 | 13.43% | 1,727,381 | 12.81% |
+| Integrated Kern (`packed=True`) | 1,572,542 | 19.74% | 1,598,276 | 19.33% |
+| Dec 17 · Local prototype | 1,445,388 | 26.23% | 1,468,537 | 25.87% |
+| Dec 17 · Prototype with shared dictionary | **1,320,304** | **32.61%** | **1,334,390** | **32.65%** |
+
+The local prototype uses only the current file. The shared prototype requires a
+512-entry dictionary installed in the decoder. Its training set includes 17,467 of
+these programs. On the other 917, it saved **16.05% / 16.54%** over `packed=True`.
+Both prototypes run separately from the public compiler. These measurements cover
+encoded length. Direct model comprehension remains untested.
+
+[Historical measurements](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history) · [Dec 17 code, dictionary cost and reproduction](benchmark_results/optimization-2026-12-17/README.md) · [Raw results](benchmark_results/optimization-2026-12-17/results.json)
+
+## Employee CRUD API
+
+The editable Kern source for this single FastAPI and SQLite application uses
+two fewer tokens with `cl100k_base` and two more with `o200k_base` than its
+generated Python. The shared prototype saves 167 and 154 tokens, respectively,
+with the dictionary installed.
+
+| Representation | `cl100k_base` tokens | Savings vs. generated Python | `o200k_base` tokens | Savings vs. generated Python |
+|---|---:|---:|---:|---:|
+| Generated Python [`api.py`](examples/empleados/api.py) | 702 | 0% | 694 | 0% |
+| Editable Kern [`api.kern`](examples/empleados/api.kern) | 700 | 0.28% | 696 | −0.29% |
+| `transpile(source)` | 658 | 6.27% | 654 | 5.76% |
+| `transpile(source, compact=True)` | 646 | 7.98% | 641 | 7.64% |
+| `transpile(source, packed=True)` | 603 | 14.10% | 598 | 13.83% |
+| Dec 17 · Local prototype | 550 | 21.65% | 553 | 20.32% |
+| Dec 17 · Prototype with shared dictionary | **535** | **23.79%** | **540** | **22.19%** |
+
+All five [example tests](test_empleados.py) passed. The four HTTP tests also
+passed on each of the six Kern representations after compilation, including
+persistence across server restarts. The compact profile can rename local variables.
+Both Dec 17 prototypes pack the output of `transpile(source)`.
+
+[Run the API](examples/empleados/README.md) · [Reproduce the counts and HTTP checks](examples/empleados/README.md#tokens-del-ejemplo)
+
+## Project milestones and other benchmarks
 
 | Date | Milestone | Measured result | Evidence |
 |---|---|---|---|
 | Mar 3, 2026 | **v0.2 · First benchmarked grammar** | 51,570 → 25,659 `cl100k_base` tokens (**50.24% fewer**) on the original 538-program HumanEval + MBPP sample. HumanEval functional checks passed on 164/164. | [First results](#key-results) · [Initial implementation](https://github.com/OscarCode9/kern/commit/8be2123) |
-| Mar 5, 2026 | **Training corpus and first QLoRA run** | Built 20,000 CodeSearchNet pairs with transpile, compile and parse checks and published the first Qwen2.5-Coder-3B adapter. | [Training update](#latest-update-march-5-2026) |
+| Mar 5, 2026 | **Training corpus and first QLoRA run** | Built 20,000 CodeSearchNet pairs with transpile, compile and parse checks and published the first Qwen2.5-Coder-3B adapter. | [Training update](#training-update-march-5-2026) |
 | Jul 23, 2026 | **v0.3 · Shorter returns, null checks and method receivers** | **49,337 / 46,196** fewer tokens than v0.2 on the 19,998 comparable CodeSearchNet programs. | [v0.3 audit](#grammar-v03-optimization-update-july-23-2026) |
 | Jul 23, 2026 | **v0.4 · Shorter declarations, suites and keyword arguments** | **65,555 / 64,047** fewer tokens than v0.3 on 20,000 CodeSearchNet programs. All 20,000 transpiled, compiled and parsed. | [v0.4 audit](#grammar-v04-optimization-update-july-23-2026) |
 | Jul–Aug 2026 | **Compact profile · Local aliases and guarded rewrites** | On 1,682 modern benchmark programs, compact used **28.25% fewer** `cl100k_base` tokens than Python and **6,497 / 6,167** fewer tokens than python-minifier. Both Kern profiles passed 541/542 EvalPlus tasks. | [Modern benchmark](#modern-benchmark-august-1-2026) |
@@ -66,6 +94,7 @@ The measurements cover encoded text. Direct model comprehension remains untested
 | Dec 10, 2026 | **Reversible symbol tables · Prototype** | Improved packing saved **88,720 / 92,305** tokens (**4.72% / 4.83%**) on the 19,422 AST-matching reversible programs, including the header. That's **34,711 / 36,701** more than the first table. All 20,000 packed outputs round-tripped to the original Kern text. | [Symbol-table experiment](benchmark_results/optimization-2026-12-10/round2/symbols/README.md) |
 | Dec 10, 2026 | **Grammar shorthand and compact control flow · Prototypes** | Per-program selection saved **7,347 / 7,167** tokens for reversible grammar shorthand and **1,268 / 1,651** for compact control flow on the same 20,000-pair corpus. | [Grammar](benchmark_results/optimization-2026-12-10/round2/grammar/README.md) · [Compact flow](benchmark_results/optimization-2026-12-10/round2/compact/README.md) |
 | Dec 11, 2026 | **Reversible repeat compression · Prototype** | Saved an additional **54,247 / 56,641 tokens (3.03% / 3.11%)** over the Dec 10 symbol table on 19,422 AST-matching programs. Token counts fell on 6,060 programs and rose on zero with either tokenizer. | [Results and reproduction](benchmark_results/optimization-2026-12-11/README.md) |
+| Dec 17, 2026 | **Local and shared compression · Prototypes** | Saved **127,154 / 129,739** tokens with local references and **252,238 / 263,886** with a shared dictionary compared with packed mode on 18,384 matched programs. | [Results and reproduction](benchmark_results/optimization-2026-12-17/README.md) |
 
 Paired counts use `cl100k_base` / `o200k_base` unless the row names a native
 tokenizer. Each figure uses the corpus and baseline shown in its row. The
@@ -153,18 +182,25 @@ flowchart LR
   F2 --> F1
 ```
 
-## Current status (August 1, 2026)
+## Current status (December 17, 2026)
 
-Implemented:
+The public toolchain supports these features.
+
 - Grammar v0.4 (v0.2/v0.3 syntax remains accepted by the compiler)
 - Transpiler: `kern_transpiler.py` (Python -> Kern)
 - Optional compact profile: `kern_compact.py` (BPE-aware local renaming and
   conservative semantic simplification)
-- Inverse compiler: `kern_compiler.py` (Kern -> Python)
+- Inverse compiler `kern_compiler.py` (Kern → Python)
+- Reversible [packed mode](web/docs/04-toolchain/transpiler.md#packed-output) in `kern_packing.py`
+- A [working employee CRUD example](examples/empleados/README.md) with generated Python and HTTP tests
 - Round-trip and functional benchmarks on HumanEval
 - Multi-tokenizer benchmark on HumanEval + MBPP
 - Unified head-to-head harness vs external baselines (SimPy, Token Sugar)
 - Large-scale dataset builder from CodeSearchNet Python (`prepare_finetune_dataset_csn.py`)
+
+The [Dec 17 compression prototypes](benchmark_results/optimization-2026-12-17/README.md)
+have a separate encoder and decoder. The `packed=True` option still uses the
+Dec 11 format.
 
 ## Modern benchmark (August 1, 2026)
 
@@ -598,7 +634,7 @@ Artifacts:
 - [`optimization-discovery-2026-07-23.md`](benchmark_results/modern/optimization-discovery-2026-07-23.md):
   measured candidates for the next compression iteration
 
-## Latest update (March 5, 2026)
+## Training update (March 5, 2026)
 
 Training-data pipeline status:
 - Built and validated a `20,000`-example Python -> Kern corpus from `code_search_net/python`.
@@ -831,6 +867,15 @@ Generated benchmark artifacts:
 - `head_to_head_stats.json`
 
 ## Quickstart
+
+To try the [employee CRUD API](examples/empleados/README.md), install the
+example dependencies and run its tests from the repository root.
+
+```sh
+python3 -m pip install -r examples/empleados/requirements.txt
+python3 -m unittest -v test_empleados
+python3 examples/empleados/api.py
+```
 
 Install dependencies:
 

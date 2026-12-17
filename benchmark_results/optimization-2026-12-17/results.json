@@ -2,12 +2,13 @@
   "reference": "de94a9bcafb740af2807c0f2d7df4d0ca7a72ac0",
   "python": "3.14.6",
   "tiktoken": "0.14.0",
+  "generated_python": "compile_kern(raw) plus one LF per file, using the reference compiler",
   "sha256": {
     "dense_packing.py": "bcb9aab1497894834c309ee64440e6f343da22bca8f0b5ce270654ce22893a0d",
     "learn.py": "2137e841d8902908f1fd2ee163101a096c95ecd16a01c47c530df9f01e7bc406",
     "phrases.json": "5347df08635e3b0f7d6719fd4859439479326d0efafeab2f508fb1b870a332fb",
     "prepare.py": "4f4a90681c74049f1dbaddaa238062d96646ff5b8fd0fa03bae126b45a379095",
-    "measure.py": "7594a32fad25d4b7e965878c8b6d2ba29aae6c8ad3491df35394dabbcf74bec0"
+    "measure.py": "f27f1123c6908ba5f8836629e23c357f712948fac74e8c071f0043c70bfd3c76"
   },
   "dictionary": {
     "source": "train",
@@ -29,6 +30,14 @@
         "python": {
           "cl100k_base": 172403,
           "o200k_base": 173112
+        },
+        "generated_python": {
+          "cl100k_base": 100101,
+          "o200k_base": 101348
+        },
+        "kern": {
+          "cl100k_base": 86937,
+          "o200k_base": 88697
         },
         "public": {
           "cl100k_base": 80802,
@@ -90,6 +99,14 @@
         "python": {
           "cl100k_base": 3310030,
           "o200k_base": 3322865
+        },
+        "generated_python": {
+          "cl100k_base": 1859147,
+          "o200k_base": 1879802
+        },
+        "kern": {
+          "cl100k_base": 1609252,
+          "o200k_base": 1638684
         },
         "public": {
           "cl100k_base": 1491740,
@@ -154,6 +171,14 @@
       "python": {
         "cl100k_base": 3482433,
         "o200k_base": 3495977
+      },
+      "generated_python": {
+        "cl100k_base": 1959248,
+        "o200k_base": 1981150
+      },
+      "kern": {
+        "cl100k_base": 1696189,
+        "o200k_base": 1727381
       },
       "public": {
         "cl100k_base": 1572542,

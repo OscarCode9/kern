@@ -10,6 +10,7 @@ from pathlib import Path
 import tiktoken
 
 from dense_packing import TOKENIZERS, candidates, counts, phrases, select, unpack_dense
+from kern_compiler import compile_kern
 
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +26,7 @@ LANES = {
 
 
 def measure(rows):
-    metrics = {key: Counter() for key in ("python", "public", *LANES)}
+    metrics = {key: Counter() for key in ("python", "generated_python", "kern", "public", *LANES)}
     winners = Counter()
     verified = 0
     for i, line in enumerate(rows, 1):
@@ -33,6 +34,11 @@ def measure(rows):
         if unpack_dense(public) != raw:
             raise ValueError(f"Failed to restore public input in row {i}")
         metrics["python"].update(dict(zip(TOKENIZERS, python)))
+        # Match the CLI's print(compile_kern(source)) for every file, including
+        # the final newline, just as in examples/empleados/api.py.
+        generated = compile_kern(raw) + "\n"
+        metrics["generated_python"].update(dict(zip(TOKENIZERS, counts(generated))))
+        metrics["kern"].update(dict(zip(TOKENIZERS, counts(raw))))
         base = counts(public)
         metrics["public"].update(dict(zip(TOKENIZERS, base)))
         proposals = list(candidates(raw))
@@ -77,6 +83,7 @@ def main():
     total = aggregate(list(reports.values()))
     if (total["cases"] != 18384 or
             total["totals"]["python"] != dict(zip(TOKENIZERS, [3482433, 3495977])) or
+            total["totals"]["kern"] != dict(zip(TOKENIZERS, [1696189, 1727381])) or
             total["totals"]["public"] != dict(zip(TOKENIZERS, [1572542, 1598276]))):
         raise ValueError("Counts differ from the published Dec 11 benchmark")
     table = json.dumps(phrases(), ensure_ascii=False, separators=(",", ":"))
@@ -84,6 +91,7 @@ def main():
         "reference": "de94a9bcafb740af2807c0f2d7df4d0ca7a72ac0",
         "python": platform.python_version(),
         "tiktoken": tiktoken.__version__,
+        "generated_python": "compile_kern(raw) plus one LF per file, using the reference compiler",
         "sha256": {file: hashlib.sha256((HERE / file).read_bytes()).hexdigest()
                    for file in ("dense_packing.py", "learn.py", "phrases.json", "prepare.py", "measure.py")},
         "dictionary": {

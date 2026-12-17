@@ -39,9 +39,9 @@ We re-encoded the same 20,000 input programs with four Kern compiler revisions.
 The comparison uses the 18,384 programs that compiled and matched the
 normalized original Python AST in all four revisions. The reference is the
 verbatim Python source from those same programs, including its comments and
-docstrings. Both December prototypes encode the October output and recover the exact
-Kern text. Their totals include all headers and copy references. The integrated
-row runs the public Python API on the same programs using the public grammar.
+docstrings. The Dec 10 and Dec 11 prototypes encode the October output and recover
+the exact Kern text. The integrated row uses the public grammar. The Dec 17
+prototypes use that same public grammar with a separate encoding step.
 
 | Version or checkpoint | `cl100k_base` tokens | Fewer vs. Python | `o200k_base` tokens | Fewer vs. Python |
 |---|---:|---:|---:|---:|
@@ -53,12 +53,15 @@ row runs the public Python API on the same programs using the public grammar.
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
 | Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
 | Dec 11 · Integrated Kern (`packed=True`) | 1,572,542 | 54.84% | 1,598,276 | 54.28% |
+| Dec 17 · Local prototype | 1,445,388 | 58.49% | 1,468,537 | 57.99% |
+| Dec 17 · Prototype with shared dictionary | 1,320,304 | 62.09% | 1,334,390 | 61.83% |
 
-The [benchmark JSON](../kern-token-savings-history.json) records the compiler
-revisions, totals, input hashes, and count of valid round trips for each build.
+The [benchmark JSON](../kern-token-savings-history.json) records revisions,
+totals and input hashes through Dec 11. The [Dec 17 benchmark](../optimization-2026-12-17/README.md)
+supplies the last two rows and the generated Python baseline. The shared
+dictionary was trained on 17,467 of these programs and is installed in the decoder.
 To rerun it, use a full Git checkout and the same local input pairs at the
-repository root. The plot script reads the generated JSON and requires
-Matplotlib.
+repository root. The plot script reads both JSON reports and requires Matplotlib.
 
 ```sh
 python3 benchmark_results/benchmark_kern_history.py \

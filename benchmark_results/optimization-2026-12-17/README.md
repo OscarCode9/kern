@@ -5,6 +5,8 @@ En los 18.384 programas del [historial](../../README.md#original-python-as-the-r
 | Representación | `cl100k_base` | `o200k_base` | Programas que mejoran frente a `packed=True` |
 |---|---:|---:|---:|
 | Python original | 3.482.433 | 3.495.977 | — |
+| Python generado | 1.959.248 | 1.981.150 | — |
+| Kern sin empaquetar | 1.696.189 | 1.727.381 | — |
 | [Kern del 11 de diciembre](https://github.com/OscarCode9/kern/tree/de94a9bcafb740af2807c0f2d7df4d0ca7a72ac0) con `packed=True` | 1.572.542 | 1.598.276 | — |
 | Solo alias | 1.523.457 | 1.549.223 | 11.174 |
 | Solo copias exactas | 1.505.324 | 1.529.012 | 8.702 |
@@ -15,6 +17,27 @@ En los 18.384 programas del [historial](../../README.md#original-python-as-the-r
 | **Compartido** con todas las opciones | **1.320.304** | **1.334.390** | **17.881** |
 
 Cada fila experimental conserva la salida pública como alternativa. El selector cuenta cada mensaje completo, con cabecera, referencias y escapes. Exige que al menos un conteo baje y que ninguno suba frente al público. Entre los candidatos que cumplen esa condición elige la menor suma de ambos conteos. En el modo compartido, 503 programas conservaron la salida pública. No hubo aumentos con ninguno de los dos tokenizadores.
+
+## Dos referencias para los mismos 18.384 programas
+
+El Python original conserva comentarios, cadenas de documentación y formato.
+Para la segunda referencia se compiló el Kern sin empaquetar con el compilador
+del 11 de diciembre. El conteo incluye el salto de línea final que imprime la
+interfaz de consola por archivo. Ambas referencias se mantienen fijas en la
+[gráfica del historial](../kern-token-savings-history.png).
+
+| Modo | Ahorro frente a Python original, cl100k / o200k | Ahorro frente a Python generado, cl100k / o200k |
+|---|---:|---:|
+| Kern sin empaquetar | 51,29 % / 50,59 % | 13,43 % / 12,81 % |
+| `packed=True` | 54,84 % / 54,28 % | 19,74 % / 19,33 % |
+| Prototipo local | 58,49 % / 57,99 % | 26,23 % / 25,87 % |
+| Prototipo compartido | 62,09 % / 61,83 % | 32,61 % / 32,65 % |
+
+El [CRUD de empleados](../../examples/empleados/README.md#tokens-del-ejemplo)
+usa la segunda referencia. Es un caso independiente de esta muestra. Con el
+diccionario instalado, el ejemplo pasó de 702 a 535 tokens con `cl100k_base` y
+de 694 a 540 con `o200k_base`. [employees.py](employees.py) reproduce el conteo
+y ejecuta las pruebas HTTP de cada representación.
 
 ## Qué cambió
 

@@ -13,6 +13,14 @@
           "cl100k_base": 21202,
           "o200k_base": 21290
         },
+        "generated_python": {
+          "cl100k_base": 18896,
+          "o200k_base": 19003
+        },
+        "kern": {
+          "cl100k_base": 15501,
+          "o200k_base": 15769
+        },
         "public": {
           "cl100k_base": 15071,
           "o200k_base": 15332
@@ -74,6 +82,14 @@
           "cl100k_base": 30368,
           "o200k_base": 30387
         },
+        "generated_python": {
+          "cl100k_base": 9563,
+          "o200k_base": 9609
+        },
+        "kern": {
+          "cl100k_base": 7902,
+          "o200k_base": 8015
+        },
         "public": {
           "cl100k_base": 7663,
           "o200k_base": 7775
@@ -134,6 +150,14 @@
       "python": {
         "cl100k_base": 51570,
         "o200k_base": 51677
+      },
+      "generated_python": {
+        "cl100k_base": 28459,
+        "o200k_base": 28612
+      },
+      "kern": {
+        "cl100k_base": 23403,
+        "o200k_base": 23784
       },
       "public": {
         "cl100k_base": 22734,
