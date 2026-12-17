@@ -70,42 +70,36 @@ base del ejemplo.
 
 ## Tokens del ejemplo
 
-La referencia es el archivo Python generado tal como se guarda en el repositorio.
-La medición incluye saltos de línea y, en modo empaquetado, las cabeceras y
-referencias. Solo se midió esta API. Los resultados dependen del formato y del
-tokenizador.
+La referencia es [api.py](api.py), el Python que genera el compilador a partir de
+[api.kern](api.kern). Se cuentan los archivos completos con sus saltos de línea,
+cabeceras y referencias. El archivo editable conserva la sangría y usa dos
+tokens menos con `cl100k_base` y dos más con `o200k_base`.
 
-| Representación | `cl100k_base` | Cambio frente a Python | `o200k_base` | Cambio frente a Python |
+| Representación | `cl100k_base` | Ahorro | `o200k_base` | Ahorro |
 |---|---:|---:|---:|---:|
 | Python generado | 702 | 0 % | 694 | 0 % |
-| Kern editable, con sangría | 700 | −0,28 % | 696 | +0,29 % |
-| Kern generado por `transpile` | 658 | −6,27 % | 654 | −5,76 % |
-| Kern con `packed=True` | 603 | −14,10 % | 598 | −13,83 % |
+| Kern editable, con sangría | 700 | 0,28 % | 696 | −0,29 % |
+| `transpile(source)` | 658 | 6,27 % | 654 | 5,76 % |
+| `transpile(source, compact=True)` | 646 | 7,98 % | 641 | 7,64 % |
+| `transpile(source, packed=True)` | 603 | 14,10 % | 598 | 13,83 % |
+| Prototipo local del 17 de diciembre | 550 | 21,65 % | 553 | 20,32 % |
+| Prototipo con diccionario compartido | **535** | **23,79 %** | **540** | **22,19 %** |
 
-Para repetir el conteo con `tiktoken` 0.14.0 y comprobar que las tres versiones
-de Kern reconstruyen el mismo árbol sintáctico de Python, ejecuta desde la raíz
-del repositorio el siguiente bloque.
+Los [prototipos del 17 de diciembre](../../benchmark_results/optimization-2026-12-17/README.md)
+comprimen la salida normal de `transpile(source)`. El local funciona solo con el
+programa. El compartido presupone que el decodificador ya tiene el diccionario de
+512 entradas. Enviar ese diccionario en cada petición costaría más que el ahorro
+de esta API.
+
+Para repetir las mediciones y las pruebas HTTP con el entorno del ejemplo,
+ejecuta desde la raíz del repositorio el siguiente comando.
 
 ```sh
-.venv/bin/python - <<'PY'
-import ast
-from pathlib import Path
-import tiktoken
-from kern_compiler import compile_kern
-from kern_transpiler import transpile
-
-base = Path("examples/empleados")
-python = (base / "api.py").read_text(encoding="utf-8")
-versions = {
-    "Python": python,
-    "Kern editable": (base / "api.kern").read_text(encoding="utf-8"),
-    "Kern generado": transpile(python),
-    "Kern empaquetado": transpile(python, packed=True),
-}
-encodings = [tiktoken.get_encoding(n) for n in ("cl100k_base", "o200k_base")]
-for name, text in versions.items():
-    if name != "Python":
-        assert ast.dump(ast.parse(compile_kern(text))) == ast.dump(ast.parse(python))
-    print(name, *(len(enc.encode_ordinary(text)) for enc in encodings))
-PY
+.venv/bin/python benchmark_results/optimization-2026-12-17/employees.py
 ```
+
+Con `tiktoken` 0.14.0 se reprodujeron los conteos de la tabla. Las cuatro pruebas
+HTTP pasaron en cada una de las seis variantes de Kern. El script comprueba
+también que el Python reconstruido conserve el árbol sintáctico esperado.
+Para `compact=True` usa el árbol transformado por `compact_tree`, ya que ese
+perfil puede cambiar los nombres de las variables locales.
