@@ -4,6 +4,8 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed input.py` to compress repeated names, paths and text. Encoding requires `tiktoken`. The compiler recognizes packed input automatically. [Packed output guide](web/docs/04-toolchain/transpiler.md#packed-output)
 
+**[Run the employee API](examples/empleados/README.md)** · Compile [Kern](examples/empleados/api.kern) into [Python](examples/empleados/api.py) and try five FastAPI endpoints backed by SQLite. All five [tests](test_empleados.py) passed, including HTTP requests and persistence across server restarts. [Token counts for this example](examples/empleados/README.md#tokens-del-ejemplo)
+
 ## Progress from the first version
 
 ### Original Python as the reference
