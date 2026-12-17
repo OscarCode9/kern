@@ -6,6 +6,11 @@ Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed inp
 
 [Employee CRUD API](#employee-crud-api) · [Results vs. generated Python](#generated-python-as-the-reference) · [Adaptive Kern and native tokenizers](benchmark_results/adaptive/README.md)
 
+**Compiler verification** · All **20,000 CodeSearchNet programs** now compile
+back to the expected normalized Python AST in standard and compact modes,
+with or without public packing. The same checks passed on 538 HumanEval and
+MBPP programs. [Audit and reproduction](benchmark_results/adaptive/README.md#corrección-y-cobertura)
+
 ## Progress from the first version
 
 ### Original Python as the reference
@@ -75,8 +80,9 @@ model. Existing text APIs apply their own tokenizer.
 | Kern project, all 48 Python files at the repository root | 95,060 | **89,855** | 91,840 |
 | Employee CRUD API | 534 | **520** | 609 |
 
-The repository and project runs disable the older dictionary. The project files
-were used to diagnose compiler issues. Counts exclude dictionary installation,
+These token measurements use the `63deb7c` snapshot, before the latest compiler
+fixes. The repository and project runs disable the older dictionary. The project
+files were used to diagnose compiler issues. Counts exclude dictionary installation,
 prompt wrappers and instructions. [All 11 tokenizers](benchmark_results/adaptive/results.json) · [Full modules](benchmark_results/adaptive/project.json)
 
 ## Employee CRUD API
@@ -125,6 +131,7 @@ passed all four tests for each of 33 profile and tokenizer combinations.
 | Dec 11, 2026 | **Reversible repeat compression · Prototype** | Saved an additional **54,247 / 56,641 tokens (3.03% / 3.11%)** over the Dec 10 symbol table on 19,422 AST-matching programs. Token counts fell on 6,060 programs and rose on zero with either tokenizer. | [Results and reproduction](benchmark_results/optimization-2026-12-11/README.md) |
 | Dec 17, 2026 | **Local and shared compression · Prototypes** | Saved **127,154 / 129,739** tokens with local references and **252,238 / 263,886** with a shared dictionary compared with packed mode on 18,384 matched programs. | [Results and reproduction](benchmark_results/optimization-2026-12-17/README.md) |
 | Dec 17, 2026 | **Adaptive selection and native vocabularies** | On 1,593 programs from 83 held-out repositories, adaptive Kern used 107,924 tokens with `o200k_base` and 91,793 with Kern 128K. The compiler recovered 451 standard and 462 compact AST matches on 20,000 programs with zero observed regressions. | [Experiments](benchmark_results/adaptive/README.md) · [Compiler audit](benchmark_results/adaptive/audit.json) |
+| Dec 17, 2026 | **Compiler round trips** | Recovered the remaining **278 standard and 282 compact** matches on 20,000 CodeSearchNet programs. Both public packed variants recovered the exact Kern text. The audit checks compilation and normalized ASTs without executing external programs. | [Four-profile audit](benchmark_results/adaptive/roundtrip.json) · [Regression tests](test_optimizations.py) |
 
 Paired counts use `cl100k_base` / `o200k_base` unless the row names a native
 tokenizer. Each figure uses the corpus and baseline shown in its row. The

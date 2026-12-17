@@ -163,15 +163,22 @@ class KernEmitter(ast.NodeVisitor):
         method = "_stmt_" + node.__class__.__name__
         handler = getattr(self, method, None)
         if handler:
-            return handler(node)
+            text = handler(node)
+            # A statement starting with ret[...] or ret(...) would be read
+            # as the legacy return keyword. Keep old "ret [value]" readable.
+            if (
+                isinstance(node, (ast.Expr, ast.Assign, ast.AnnAssign, ast.AugAssign))
+                and (text == "ret" or text.startswith(("ret[", "ret(")))
+            ):
+                return "(ret)" + text[3:]
+            return text
         # Fallback: expression statement (e.g. bare function call)
         if isinstance(node, ast.Expr):
             return self._expr(node.value)
         return f"# UNSUPPORTED:{node.__class__.__name__}"
 
-    def _stmts(self, stmts) -> str:
+    def _stmts(self, nodes) -> str:
         """Render statements with compact, structurally unambiguous separators."""
-        nodes = [s for s in stmts if not self._is_nop_string_expr_stmt(s)]
         rendered = []
         i = 0
         while i < len(nodes):
@@ -323,9 +330,7 @@ class KernEmitter(ast.NodeVisitor):
     def _is_self_delimiting_stmt(self, node, text: str) -> bool:
         """Statement blocks delimit themselves without a following semicolon."""
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            body = self._strip_pass(
-                self._strip_nonsemantic_string_exprs(list(node.body))
-            )
+            body = self._definition_body(node.body)
             if (
                 len(body) == 1
                 and isinstance(body[0], ast.Return)
@@ -374,9 +379,15 @@ class KernEmitter(ast.NodeVisitor):
         """Drop bare string expression statements (docstrings / no-op literals)."""
         return [s for s in stmts if not self._is_nop_string_expr_stmt(s)]
 
-    def _strip_pass(self, stmts):
-        """Drop Pass statements — empty {} body handled by compiler."""
-        return [s for s in stmts if not isinstance(s, ast.Pass)]
+    def _suite_nodes(self, stmts):
+        # A string-only suite needs a legal body. Keep its first literal
+        # instead of introducing a pass, including in docstring-only defs.
+        return self._strip_nonsemantic_string_exprs(stmts) or stmts[:1]
+
+    def _definition_body(self, stmts):
+        """An empty Kern block decodes to exactly one pass."""
+        nodes = self._suite_nodes(stmts)
+        return [] if len(nodes) == 1 and isinstance(nodes[0], ast.Pass) else nodes
 
     def _expr_tuple_bare(self, node) -> str:
         """Emit multi-element tuples without outer parens (for targets/returns)."""
@@ -391,7 +402,7 @@ class KernEmitter(ast.NodeVisitor):
 
     def _suite(self, stmts, has_continuation: bool = False) -> str:
         """Render a safe one-statement suite with ``:``; otherwise use braces."""
-        nodes = [s for s in stmts if not self._is_nop_string_expr_stmt(s)]
+        nodes = self._suite_nodes(stmts)
         compound = (
             ast.FunctionDef,
             ast.AsyncFunctionDef,
@@ -408,7 +419,7 @@ class KernEmitter(ast.NodeVisitor):
             text = self._stmt(nodes[0])
             if text:
                 return ":" + text + (";" if has_continuation else "")
-        return self._block(stmts)
+        return self._block(nodes)
 
     def _stmt_FunctionDef(self, node) -> str:
         return self._fn(node, is_async=False)
@@ -427,8 +438,7 @@ class KernEmitter(ast.NodeVisitor):
 
         decorators = "".join("@" + self._expr(d) + "\n" for d in node.decorator_list)
 
-        # Real body: drop bare string literal expressions and lone pass stmts.
-        body = self._strip_pass(self._strip_nonsemantic_string_exprs(list(node.body)))
+        body = self._definition_body(node.body)
 
         if implicit_self:
             self._implicit_self_depth += 1
@@ -591,8 +601,7 @@ class KernEmitter(ast.NodeVisitor):
         bases = ",".join(self._expr(b) for b in node.bases)
         base_str = f"({bases})" if bases else ""
         decorators = "".join("@" + self._expr(d) + "\n" for d in node.decorator_list)
-        # Drop bare string literal expressions and lone pass in class body.
-        body = self._strip_pass(self._strip_nonsemantic_string_exprs(list(node.body)))
+        body = self._definition_body(node.body)
         body_str = self._block(body)
         return f"{decorators}cls {node.name}{base_str}{body_str}"
 
@@ -606,8 +615,7 @@ class KernEmitter(ast.NodeVisitor):
             exc_str = "exc"
             if handler.type:
                 if isinstance(handler.type, ast.Tuple):
-                    types = ",".join(self._expr(t) for t in handler.type.elts)
-                    exc_str += "(" + types + ")"
+                    exc_str += self._expr(handler.type)
                 else:
                     exc_str += " " + self._header_expr(handler.type)
                 if handler.name:
@@ -703,9 +711,8 @@ class KernEmitter(ast.NodeVisitor):
         return "nonlocal " + ",".join(node.names)
 
     def _stmt_Expr(self, node) -> str:
-        # Bare expression statement. Ignore no-op string literal statements.
-        if self._is_nop_string_expr_stmt(node):
-            return ""
+        if isinstance(node.value, (ast.Yield, ast.YieldFrom)):
+            return self._yield_text(node.value)
         if (
             self._compact_mode
             and isinstance(node.value, ast.Call)
@@ -720,8 +727,9 @@ class KernEmitter(ast.NodeVisitor):
             return "::" + self._expr(argument)
         return self._expr(node.value)
 
-    # yield / yield from as statements
-    def _stmt_Yield(self, node) -> str:
+    def _yield_text(self, node) -> str:
+        if isinstance(node, ast.YieldFrom):
+            return "yield from " + self._expr(node.value)
         if node.value:
             return "yield " + self._expr(node.value)
         return "yield"
@@ -738,13 +746,13 @@ class KernEmitter(ast.NodeVisitor):
     def _expr_Constant(self, node) -> str:
         if node.value is Ellipsis:
             return "..."
-        if (
-            isinstance(node.value, float)
-            and 0 <= node.value < 1
-        ):
-            rendered = repr(node.value)
-            if rendered.startswith("0."):
-                return rendered[1:]
+        if isinstance(node.value, float):
+            # ast.unparse emits an overflowing literal for infinity. repr
+            # emits the identifier inf, which a program can redefine.
+            rendered = ast.unparse(node)
+            return rendered[1:] if rendered.startswith("0.") else rendered
+        if node.kind == "u" or isinstance(node.value, complex):
+            return ast.unparse(node)
         return repr(node.value)
 
     def _expr_Name(self, node) -> str:
@@ -1316,12 +1324,11 @@ class KernEmitter(ast.NodeVisitor):
         return "await " + self._expr_with_parens(node.value, node)
 
     def _expr_Yield(self, node) -> str:
-        if node.value:
-            return "yield " + self._expr(node.value)
-        return "yield"
+        # In particular compact mode can inline a generator assignment
+        # into a return, which requires a parenthesized yield expression.
+        return "(" + self._yield_text(node) + ")"
 
-    def _expr_YieldFrom(self, node) -> str:
-        return "yield from " + self._expr(node.value)
+    _expr_YieldFrom = _expr_Yield
 
     def _expr_NamedExpr(self, node) -> str:  # walrus :=
         return "(" + self._expr(node.target) + ":=" + self._expr(node.value) + ")"

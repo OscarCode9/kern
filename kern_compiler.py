@@ -25,7 +25,7 @@ EXPR_NAME_MAP = {
 _TOK = re.compile(r"""
   (?P<SELF_FN> fn[ \t]+\. )                                |  # fn .method
   (?P<FSTR>  f(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))  |  # f"..."
-  (?P<STR>   (?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))   |  # "..." '...'
+  (?P<STR>   [uU]?(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')) |  # includes u"..."
   (?P<NUM>   (?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?) |  # numbers, including .5 in methods
   (?P<OP>    &&|\|\||->>|->|(?<!:):=|//|\*\*|<<<|<<|>>|
              \+=|-=|\*=|/=|//=|%=|\*\*=|\|=|&=|\^=|<<=|>>=|
@@ -550,7 +550,8 @@ class Parser:
             # exc Type as name or exc(T1,T2) as name
             if self.cur.v == '(':
                 self.eat('(')
-                types = self._expr_list(')')
+                # Preserve the trailing comma of a singleton exception tuple.
+                types = self._expr_until({')'})
                 self.eat(')')
                 exc_clause = '(' + types + ')'
             elif self.cur.v not in ('{', ':', ';') and self.cur.t != 'NL':
@@ -895,6 +896,13 @@ class Parser:
                 parts.append('[::-1]')
                 expect_operand = False
                 previous_value = v
+                continue
+            if v == '.' and self.peek().v == '.' and self.peek(2).v == '.':
+                # Keep ellipses intact without changing relative-import lexing.
+                self.pos += 3
+                parts.append('...')
+                expect_operand = False
+                previous_value = '...'
                 continue
             if v == '.' and self.implicit_self_depth and expect_operand:
                 self.pos += 1

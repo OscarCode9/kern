@@ -140,26 +140,59 @@ instrucciones de reproducción generan los archivos en la caché.
 
 ## Corrección y cobertura
 
-La [auditoría](audit.json) compara ambas partes del compilador con la revisión
-`ab01fba`. Comprueba compilación y árbol sintáctico normalizado. Descarta
-sentencias compuestas únicamente por una cadena y en compacto aplica
-`compact_tree` al árbol de referencia. Los programas de los corpus externos
-se analizaron sin ejecutarlos.
+La [primera auditoría](audit.json) comparó `ab01fba` con `63deb7c`. La
+[segunda auditoría](roundtrip.json) toma `63deb7c` como referencia, usa los
+mismos archivos de CodeSearchNet, HumanEval y MBPP y añade las dos variantes
+con empaquetado público. Cada perfil se compara con el árbol sintáctico
+normalizado que le corresponde. La normalización omite las sentencias
+compuestas exclusivamente por una cadena. En compacto se aplica primero
+`compact_tree`. El resultado tiene que compilar. Con empaquetado también se
+exige que el decodificador recupere el texto Kern exacto.
 
-| Casos | Estándar anterior → actual | Compacto anterior → actual | Regresiones observadas |
-|---|---:|---:|---:|
-| 20.000 CodeSearchNet | 19.271 → 19.722 | 19.256 → 19.718 | 0 |
-| 538 HumanEval + MBPP | 538 → 538 | 537 → 538 | 0 |
-| 48 módulos de la raíz | 21 → 48 | 20 → 48 | 0 |
+| Muestra | Perfil | `63deb7c` | Actual | Actual empaquetado |
+|---|---|---:|---:|---:|
+| 20.000 CodeSearchNet | Estándar | 19.722 | 20.000 | 20.000 |
+| 20.000 CodeSearchNet | Compacto | 19.718 | 20.000 | 20.000 |
+| 538 HumanEval + MBPP | Estándar y compacto, cada uno | 538 | 538 | 538 |
+| 48 módulos de la raíz | Estándar y compacto, cada uno | 48 | 48 | 48 |
 
-Las correcciones cubren precedencia de expresiones, límites de `range` como
-en MBPP/675, llaves en condiciones, f-strings, decimales en métodos y `:=`.
-Quedan 279 discrepancias de árbol y 3 fallos de conversión en compacto
-sobre CodeSearchNet. En estándar quedan 278 discrepancias. Para el CRUD
-se ejecutaron las cuatro pruebas HTTP reales en cada una de las 33
-combinaciones de perfil y tokenizador, con SQLite temporal.
+En compacto se corrigieron 279 discrepancias del árbol y tres errores de
+sintaxis. En 257 programas, la primera diferencia era el prefijo `u` de una
+cadena. Python conserva esa marca en el árbol aunque el valor sea el mismo.
+Otros casos sí podían alterar la ejecución. Por ejemplo, el compilador podía
+interpretar `ret[0].append(x)` como un retorno. El emisor escribe ahora
+`(ret)[0].append(x)` para conservar el significado de `ret [x]` en Kern antiguo.
+También se corrigieron las constantes infinitas, `...` en métodos, las
+expresiones `yield` y `yield from`, las tuplas de una excepción, las sentencias
+`pass` y los bloques que solo contienen cadenas.
 
-## Reproducción
+Se analizaron y compilaron los programas externos sin ejecutarlos. Las
+[pruebas de regresión](../../test_optimizations.py) ejecutan ejemplos
+controlados en los cuatro perfiles y comparan el árbol completo, incluidas
+las cadenas. Para el CRUD pasaron cuatro pruebas HTTP en cada una de las 33
+combinaciones de perfil y tokenizador, incluida la persistencia con SQLite
+temporal. Se mantuvieron los 520 tokens de `o200k_base` con la tabla instalada.
+
+### Repetir la auditoría de los cuatro perfiles
+
+Desde la raíz del repositorio, con los datos locales en `data`, Python
+3.12.11, `tiktoken==0.14.0` y `tokenizers==0.23.3`, ejecuta lo siguiente.
+
+```sh
+EXP=benchmark_results/adaptive
+REF=$(mktemp -d)
+git archive 63deb7c -- kern_compiler.py kern_transpiler.py kern_compact.py | tar -xf - -C "$REF"
+python3 "$EXP/audit.py" "$REF" --packed --output "$REF/roundtrip.json"
+cmp "$EXP/roundtrip.json" "$REF/roundtrip.json"
+python3 -m unittest test_optimizations test_compact test_packing
+```
+
+## Reproducir los conteos de tokens
+
+Los conteos, diccionarios y vocabularios de esta página corresponden a
+`63deb7c`. Se conserva esa versión para que la mejora de cobertura no cambie
+el conjunto de entrenamiento ni la referencia histórica. El siguiente bloque
+trabaja con una copia temporal de esa revisión.
 
 Los insumos locales de `data/finetune_csn20k_v2` y `data/finetune_v1` se
 identifican con los hashes de la auditoría. La separación toma los 19.000
@@ -174,13 +207,18 @@ MBPP son ejemplos conocidos del proyecto. Estas pruebas miden longitud y
 reconstrucción, sin evaluar calidad de generación del modelo.
 
 ```sh
+ORIGIN=$PWD
+CACHE=$(mktemp -d)
+mkdir "$CACHE/snapshot"
+git archive 63deb7c | tar -xf - -C "$CACHE/snapshot"
+ln -s "$ORIGIN/data" "$CACHE/snapshot/data"
+cd "$CACHE/snapshot"
 EXP=benchmark_results/adaptive
 OLD=benchmark_results/optimization-2026-12-17
-CACHE=$(mktemp -d)
 export PYTHONPATH=".:$OLD:$EXP"
 export RAYON_NUM_THREADS=4
 mkdir "$CACHE/base"
-git archive ab01fba -- kern_compiler.py kern_transpiler.py kern_compact.py | tar -xf - -C "$CACHE/base"
+git -C "$ORIGIN" archive ab01fba -- kern_compiler.py kern_transpiler.py kern_compact.py | tar -xf - -C "$CACHE/base"
 python3 "$EXP/audit.py" "$CACHE/base"
 python3 "$EXP/train.py" "$CACHE"
 python3 "$EXP/phrases_o200k.py" "$CACHE" "$CACHE/phrases.json"

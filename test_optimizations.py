@@ -15,6 +15,105 @@ def ast_shape(source: str) -> str:
 
 
 class KernOptimizationTests(unittest.TestCase):
+    def roundtrip_profiles(self, source):
+        """Compare full ASTs for self-contained fixtures in all public profiles."""
+        for compact in (False, True):
+            tree = ast.parse(source)
+            expected = compact_tree(tree) if compact else tree
+            for packed in (False, True):
+                with self.subTest(compact=compact, packed=packed):
+                    message = transpile(source, compact=compact, packed=packed)
+                    rebuilt = compile_kern(message)
+                    self.assertEqual(ast.dump(expected), ast_shape(rebuilt))
+                    ns = {}
+                    exec(rebuilt, ns)
+                    yield ns
+
+    def test_unicode_literals_keep_prefix_in_compact_operands(self):
+        source = r'''
+def labels():
+    return u"árbol", u"猫\n", sorted(u"cba"), "normal"
+'''
+        for ns in self.roundtrip_profiles(source):
+            self.assertEqual(ns["labels"](), ("árbol", "猫\n", ["a", "b", "c"], "normal"))
+
+    def test_overflow_literals_do_not_resolve_inf_as_a_name(self):
+        source = "def limits(inf): return 1e400, -1e400, 1e400j, .125"
+        for ns in self.roundtrip_profiles(source):
+            self.assertEqual(ns["limits"](17), (float("inf"), -float("inf"), complex(0, float("inf")), .125))
+
+    def test_ellipsis_is_not_an_implicit_receiver(self):
+        source = """\
+class Grid:
+    def get(self, data):
+        return data[..., 1], self
+"""
+        for ns in self.roundtrip_profiles(source):
+            grid = ns["Grid"]()
+            self.assertEqual(grid.get({(Ellipsis, 1): 42}), (42, grid))
+        self.assert_roundtrip("from ...tools import build")
+
+    def test_ret_identifier_and_legacy_keyword(self):
+        source = """\
+def edit(ret):
+    ret[0].append(1)
+    ret[1] += 2
+    ret[2] = 3
+    return ret
+
+def invoke(ret):
+    ret(7)
+    return 4
+"""
+        for ns in self.roundtrip_profiles(source):
+            self.assertEqual(ns["edit"]([[], 0, 0]), [[1], 2, 3])
+            received = []
+            self.assertEqual(ns["invoke"](received.append), 4)
+            self.assertEqual(received, [7])
+        self.assertEqual(ast_shape(compile_kern("fn f(x){ret [x]}")), ast_shape("def f(x): return [x]"))
+
+    def test_generator_returns_and_send(self):
+        source = """\
+def relay():
+    result = yield from child()
+    return result
+
+def child():
+    value = yield 2
+    return value
+"""
+        for ns in self.roundtrip_profiles(source):
+            generator = ns["relay"]()
+            self.assertEqual(next(generator), 2)
+            with self.assertRaises(StopIteration) as stop:
+                generator.send(13)
+            self.assertEqual(stop.exception.value, 13)
+
+    def test_string_only_suites_pass_and_singleton_exception_tuple(self):
+        source = """\
+class Marker:
+    'class documentation'
+def empty():
+    'function documentation'
+def probe(flag):
+    pass
+    if flag:
+        'intentional no-op'
+    else:
+        pass
+    try:
+        raise ValueError()
+    except (ValueError,):
+        'ignored'
+    pass
+    return flag
+"""
+        for ns in self.roundtrip_profiles(source):
+            self.assertTrue(ns["probe"](True))
+            self.assertFalse(ns["probe"](False))
+            self.assertEqual(ns["empty"].__doc__, "function documentation")
+            self.assertEqual(ns["Marker"].__doc__, "class documentation")
+
     def test_python_expression_boundaries(self):
         for source in (
             "if k not in {'a', 'b'}: print(k)",
