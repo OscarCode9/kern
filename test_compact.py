@@ -23,6 +23,37 @@ def compact_namespace(source: str) -> dict:
 
 
 class CompactModeTests(unittest.TestCase):
+    def test_range_boundary_in_compact_suites(self):
+        source = """\
+def sum_nums(x, y, m, n):
+    total = x + y
+    if total in range(m, n):
+        return 20
+    return total
+"""
+        kern, namespace = compile_namespace(source, compact=True)
+        self.assertIn("in !m:n)", kern)
+        for total, expected in ((1, 1), (2, 20), (4, 20), (5, 5)):
+            self.assertEqual(namespace["sum_nums"](total, 0, 2, 5), expected)
+
+    def test_compact_range_does_not_consume_a_colon(self):
+        for source in (
+            "if x in range(n): print(x)",
+            "if x in range(m,n): x = 0",
+            "while x in range(m,n): x += 1",
+            "if x and y in range(n): print(y)",
+            "values = {range(n): value}",
+            "values = {range(a,b): b for b in bounds}",
+            "values = items[sum(range(n)):end]",
+            "values = items[:sum(range(m,n)):step]",
+            "values = items[sum(range(1,n,2)):end]",
+        ):
+            with self.subTest(source=source):
+                expected = compact_tree(ast.parse(source))
+                text = transpile(source, compact=True)
+                actual = ast.parse(compile_kern(text))
+                self.assertEqual(ast.dump(actual), ast.dump(expected))
+
     def test_default_mode_keeps_original_identifiers(self) -> None:
         source = """
 def calculate(value):

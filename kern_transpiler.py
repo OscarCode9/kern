@@ -653,9 +653,22 @@ class KernEmitter(ast.NodeVisitor):
 
     def _header_expr(self, node) -> str:
         """Protect a leading expression brace from block/suite lookahead."""
-        rendered = self._expr(node)
+        rendered = self._expr_before_colon(node)
         if rendered.startswith(("{", "!")):
             return "(" + rendered + ")"
+        return rendered
+
+    def _expr_before_colon(self, node) -> str:
+        """Keep a suite, mapping or slice colon out of a trailing !range."""
+        rendered = self._expr(node)
+        if self._compact_mode and "!" in rendered:
+            # A range can end a larger expression, e.g. x in !a:b or +/!n.
+            # A three-argument range already has an unambiguous end.
+            for child in ast.walk(node):
+                if isinstance(child, ast.Call) and len(child.args) < 3:
+                    term = self._compact_range(child)
+                    if term and rendered.endswith(term):
+                        return "(" + rendered + ")"
         return rendered
 
     def _stmt_Delete(self, node) -> str:
@@ -775,8 +788,9 @@ class KernEmitter(ast.NodeVisitor):
         return self._expr(node.value)
 
     def _expr_Slice(self, node) -> str:
-        lower = self._expr(node.lower) if node.lower else ""
-        upper = self._expr(node.upper) if node.upper else ""
+        lower = self._expr_before_colon(node.lower) if node.lower else ""
+        emit_upper = self._expr_before_colon if node.step else self._expr
+        upper = emit_upper(node.upper) if node.upper else ""
         step  = (":" + self._expr(node.step)) if node.step else ""
         return f"{lower}:{upper}{step}"
 
@@ -1209,7 +1223,7 @@ class KernEmitter(ast.NodeVisitor):
             if k is None:
                 pairs.append("**" + self._expr(v))
             else:
-                pairs.append(self._expr(k) + ":" + self._expr(v))
+                pairs.append(self._expr_before_colon(k) + ":" + self._expr(v))
         return "{" + ",".join(pairs) + "}"
 
     def _expr_ListComp(self, node) -> str:
@@ -1219,7 +1233,7 @@ class KernEmitter(ast.NodeVisitor):
         return "{" + self._expr(node.elt) + self._comprehensions(node.generators) + "}"
 
     def _expr_DictComp(self, node) -> str:
-        return ("{" + self._expr(node.key) + ":" + self._expr(node.value)
+        return ("{" + self._expr_before_colon(node.key) + ":" + self._expr(node.value)
                 + self._comprehensions(node.generators) + "}")
 
     def _expr_GeneratorExp(self, node) -> str:
