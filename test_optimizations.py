@@ -15,6 +15,33 @@ def ast_shape(source: str) -> str:
 
 
 class KernOptimizationTests(unittest.TestCase):
+    def test_python_expression_boundaries(self):
+        for source in (
+            "if k not in {'a', 'b'}: print(k)",
+            "while x in {k: v for k,v in pairs}: break",
+            "values = [t for v in items if (t := get(v)) is not None]",
+            "def score(self): return .5 + self.value * .25",
+            r'''text = f'\n<line x="{x:.1f}">{{ok}}</line>\\' ''',
+            r'''text = f"{x:{width}.{places}f} {x!r} {sum(range(n))}"''',
+        ):
+            for compact in (False, True):
+                with self.subTest(source=source, compact=compact):
+                    tree = ast.parse(source)
+                    expected = compact_tree(tree) if compact else tree
+                    result = compile_kern(transpile(source, compact=compact))
+                    self.assertEqual(ast.dump(expected), ast_shape(result))
+
+    def test_fstring_and_method_decimal_execute(self):
+        source = r'''
+class Row:
+    def render(self, value, width):
+        return f"{{{value * .5:{width}.1f}}}\n", .25
+'''
+        for compact in (False, True):
+            ns = {}
+            exec(compile_kern(transpile(source, compact=compact)), ns)
+            self.assertEqual(ns["Row"]().render(5, 4), ("{ 2.5}\n", .25))
+
     def assert_roundtrip(self, source: str) -> tuple[str, str]:
         kern = transpile(source)
         rebuilt = compile_kern(kern)

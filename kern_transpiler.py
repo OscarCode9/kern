@@ -74,15 +74,16 @@ AUGOP = {
 
 # Precedence for non-BinOp nodes
 PREC = {
+    ast.Lambda: -1,     # lambda params: body
     ast.IfExp: 0,       # x if c else y
     ast.BoolOp: 1,      # overridden for and / or
     ast.Compare: 5,     # == != < > etc.
     ast.BinOp: 6,       # base (overridden per-op below)
     ast.UnaryOp: 13,
-    ast.Await: 13,
-    ast.Call: 15,
-    ast.Attribute: 15,
-    ast.Subscript: 15,
+    ast.Await: 15,
+    ast.Call: 16,
+    ast.Attribute: 16,
+    ast.Subscript: 16,
 }
 
 # Per-operator precedence for BinOp nodes
@@ -652,9 +653,15 @@ class KernEmitter(ast.NodeVisitor):
         return s
 
     def _header_expr(self, node) -> str:
-        """Protect a leading expression brace from block/suite lookahead."""
+        """Protect expression braces from block/suite lookahead."""
         rendered = self._expr_before_colon(node)
-        if rendered.startswith(("{", "!")):
+        # In "if x in {a,b}" the set brace would open the suite.
+        if rendered.startswith(("{", "!")) or (
+            "{" in rendered and isinstance(node, (ast.Compare, ast.BinOp, ast.BoolOp,
+                                                  ast.IfExp, ast.UnaryOp, ast.Await))
+            and any(isinstance(n, (ast.Set, ast.Dict, ast.SetComp, ast.DictComp))
+                    for n in ast.walk(node))
+        ):
             return "(" + rendered + ")"
         return rendered
 
@@ -757,7 +764,15 @@ class KernEmitter(ast.NodeVisitor):
             and not self._fstring_depth
         ):
             return "." + node.attr
-        return self._expr(node.value) + "." + node.attr
+        receiver = self._expr_with_parens(node.value, node)
+        # Bare decimal integers would merge with the attribute dot (1.real).
+        if (
+            isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, int)
+            and not isinstance(node.value.value, bool)
+        ):
+            receiver = "(" + receiver + ")"
+        return receiver + "." + node.attr
 
     def _expr_Subscript(self, node) -> str:
         if (
@@ -782,7 +797,7 @@ class KernEmitter(ast.NodeVisitor):
                 inner = ",".join(self._expr(e) for e in node.slice.elts)
         else:
             inner = self._expr(node.slice)
-        return self._expr(node.value) + "[" + inner + "]"
+        return self._expr_with_parens(node.value, node) + "[" + inner + "]"
 
     def _expr_Index(self, node) -> str:  # Python 3.8 compat
         return self._expr(node.value)
@@ -802,17 +817,22 @@ class KernEmitter(ast.NodeVisitor):
         my_prec = BINOP_PREC.get(type(node.op), 6)
         is_pow = isinstance(node.op, ast.Pow)
 
-        # Left child: needs parens if its prec < my prec
+        # Power is right-associative: a left-nested power needs grouping too.
         lp = self._node_prec(node.left)
         left_s = self._expr(node.left)
-        if lp < my_prec:
+        if lp < my_prec or (is_pow and lp == my_prec):
             left_s = "(" + left_s + ")"
 
         # Right child: ** is right-associative, others need parens if prec <= my prec
         rp = self._node_prec(node.right)
         right_s = self._expr(node.right)
-        threshold = my_prec if is_pow else my_prec
-        if rp < threshold or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp)):
+        # Python allows arithmetic unary operators directly on power's right.
+        unary_power_operand = is_pow and isinstance(node.right, ast.UnaryOp) and isinstance(
+            node.right.op, (ast.UAdd, ast.USub, ast.Invert)
+        )
+        if not unary_power_operand and (
+            rp < my_prec or (not is_pow and rp == my_prec and isinstance(node.right, ast.BinOp))
+        ):
             right_s = "(" + right_s + ")"
 
         return left_s + op_str + right_s
@@ -853,15 +873,21 @@ class KernEmitter(ast.NodeVisitor):
 
     def _node_prec(self, node) -> int:
         """Return the effective precedence of an expression node."""
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return 3
         if isinstance(node, ast.BoolOp):
             return 2 if isinstance(node.op, ast.And) else 1
         if isinstance(node, ast.BinOp):
             return BINOP_PREC.get(type(node.op), 6)
-        return PREC.get(type(node), 15)
+        return PREC.get(type(node), 16)
 
     def _expr_UnaryOp(self, node) -> str:
         op_str = UNARYOP.get(type(node.op), "?")
         operand = self._expr_with_parens(node.operand, node)
+        # Keep negated arithmetic/comparisons grouped: expression braces inside
+        # an if/while condition must not be mistaken for a Kern suite opener.
+        if isinstance(node.op, ast.Not) and self._node_prec(node.operand) < PREC[ast.UnaryOp]:
+            operand = "(" + self._expr(node.operand) + ")"
         return op_str + operand
 
     def _expr_BoolOp(self, node) -> str:
@@ -906,9 +932,7 @@ class KernEmitter(ast.NodeVisitor):
         compact_primitive = self._compact_call(node)
         if compact_primitive is not None:
             return compact_primitive
-        func = self._expr(node.func)
-        if isinstance(node.func, ast.Lambda):
-            func = "(" + func + ")"
+        func = self._expr_with_parens(node.func, node)
         all_args = []
         for a in node.args:
             if isinstance(a, ast.Starred):
@@ -1169,9 +1193,14 @@ class KernEmitter(ast.NodeVisitor):
 
     def _expr_IfExp(self, node) -> str:
         # Keep Python ternary: value if test else orelse
-        return (self._expr(node.body) + " if " +
-                self._expr(node.test) + " else " +
-                self._expr(node.orelse))
+        body = self._expr_with_parens(node.body, node)
+        test = self._expr_with_parens(node.test, node)
+        # Only the else arm accepts an ungrouped conditional expression.
+        if isinstance(node.body, ast.IfExp):
+            body = "(" + body + ")"
+        if isinstance(node.test, ast.IfExp):
+            test = "(" + test + ")"
+        return body + " if " + test + " else " + self._expr_with_parens(node.orelse, node)
 
     def _expr_Lambda(self, node) -> str:
         # Lambda parameters are parsed as a compact raw segment by the inverse
@@ -1276,35 +1305,15 @@ class KernEmitter(ast.NodeVisitor):
         return s
 
     def _expr_JoinedStr(self, node) -> str:
-        # f-string: reconstruct as f"..."
-        parts = []
-        self._fstring_depth += 1
-        try:
-            for v in node.values:
-                if isinstance(v, ast.Constant):
-                    parts.append(str(v.value))
-                elif isinstance(v, ast.FormattedValue):
-                    inner = self._expr(v.value)
-                    fmt = ""
-                    if v.format_spec:
-                        fmt = ":" + "".join(
-                            str(x.value) if isinstance(x, ast.Constant) else self._expr(x)
-                            for x in v.format_spec.values
-                        )
-                    conv = ""
-                    if v.conversion == ord('s'):
-                        conv = "!s"
-                    elif v.conversion == ord('r'):
-                        conv = "!r"
-                    elif v.conversion == ord('a'):
-                        conv = "!a"
-                    parts.append("{" + inner + conv + fmt + "}")
-        finally:
-            self._fstring_depth -= 1
-        return 'f"' + "".join(parts) + '"'
+        # Kern passes the entire f-string to Python. Let Python escape braces,
+        # quotes and newlines and render nested format specifications.
+        text = ast.unparse(node)
+        if text.startswith("f'") and '"' not in text and "'" not in text[2:-1]:
+            return 'f"' + text[2:-1] + '"'
+        return text
 
     def _expr_Await(self, node) -> str:
-        return "await " + self._expr(node.value)
+        return "await " + self._expr_with_parens(node.value, node)
 
     def _expr_Yield(self, node) -> str:
         if node.value:
@@ -1315,7 +1324,7 @@ class KernEmitter(ast.NodeVisitor):
         return "yield from " + self._expr(node.value)
 
     def _expr_NamedExpr(self, node) -> str:  # walrus :=
-        return self._expr(node.target) + ":=" + self._expr(node.value)
+        return "(" + self._expr(node.target) + ":=" + self._expr(node.value) + ")"
 
     # ── Parens helper ──────────────────────────────────────────────
 
