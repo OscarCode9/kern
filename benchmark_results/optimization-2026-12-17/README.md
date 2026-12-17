@@ -84,14 +84,16 @@ cmp input.kern restored.kern
 PYTHONPATH=".:$EXP" python3 -m unittest test_dense test_packing test_optimizations
 ```
 
-La reproducción completa requiere el historial de Git, los pares locales `data/finetune_csn20k_v2` y `data/finetune_v1`. Los datos originales y la caché con los textos intermedios se mantienen fuera del repositorio. [prepare.py](prepare.py) comprueba los hashes de CodeSearchNet y del compilador de referencia. Los hashes de los datos externos están en [external.json](external.json).
+La reproducción completa requiere el historial de Git, los pares locales `data/finetune_csn20k_v2` y `data/finetune_v1`. Los datos originales y la caché con los textos intermedios se mantienen fuera del repositorio. [prepare.py](prepare.py) comprueba los hashes de CodeSearchNet y del compilador de referencia. Los hashes de los datos externos están en [external.json](external.json). Para mantener fija la versión del compilador tras las correcciones posteriores, se usa una copia temporal del repositorio en la revisión original.
 
 ```sh
 EXP=benchmark_results/optimization-2026-12-17
 CACHE=$(mktemp -d)
-export PYTHONPATH=".:$EXP"
-python3 "$EXP/prepare.py" valid "$CACHE"
-python3 "$EXP/prepare.py" train "$CACHE"
+git clone -q --no-checkout . "$CACHE/reference"
+git -C "$CACHE/reference" checkout -q --detach de94a9bcafb740af2807c0f2d7df4d0ca7a72ac0
+export PYTHONPATH="$CACHE/reference:$EXP"
+python3 "$EXP/prepare.py" valid "$CACHE" --repo "$CACHE/reference"
+python3 "$EXP/prepare.py" train "$CACHE" --repo "$CACHE/reference"
 python3 "$EXP/learn.py" "$CACHE" "$CACHE/phrases.json"
 cmp "$EXP/phrases.json" "$CACHE/phrases.json"
 python3 "$EXP/measure.py" "$CACHE"

@@ -4,7 +4,7 @@ Kern is a compact, reversible representation of Python designed for LLM workflow
 
 Use `transpile(source, packed=True)` or `python3 kern_transpiler.py --packed input.py` to compress repeated names, paths and text. Encoding requires `tiktoken`. The compiler recognizes packed input automatically. [Packed output guide](web/docs/04-toolchain/transpiler.md#packed-output)
 
-[Employee CRUD API](#employee-crud-api) · [Results vs. generated Python](#generated-python-as-the-reference) · [Reproduce the Dec 17 measurements](benchmark_results/optimization-2026-12-17/README.md)
+[Employee CRUD API](#employee-crud-api) · [Results vs. generated Python](#generated-python-as-the-reference) · [Adaptive Kern and native tokenizers](benchmark_results/adaptive/README.md)
 
 ## Progress from the first version
 
@@ -24,13 +24,17 @@ counts include comments and docstrings from the benchmark inputs.
 | Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
 | Dec 11 · Integrated Kern (`packed=True`) | 1,572,542 | 54.84% | 1,598,276 | 54.28% |
 | Dec 17 · Local prototype | 1,445,388 | 58.49% | 1,468,537 | 57.99% |
-| Dec 17 · Prototype with shared dictionary | **1,320,304** | **62.09%** | **1,334,390** | **61.83%** |
+| Dec 17 · Prototype with shared dictionary | 1,320,304 | 62.09% | 1,334,390 | 61.83% |
+| Dec 17 · Adaptive, original Kern preserved | 1,319,938 | 62.10% | 1,309,910 | 62.53% |
+| Dec 17 · Adaptive with optional compact mode | **1,264,187** | **63.70%** | **1,194,642** | **65.83%** |
 
-On the same programs, the Dec 17 shared prototype saves **62.09%** against original
-Python and **32.61%** against generated Python with `cl100k_base`. The gap reflects
-the comments, docstrings and formatting already removed or changed by the compiler.
+With `o200k_base`, adaptive Kern with compact mode saves **65.83%** against
+original Python and **39.70%** against generated Python. The compiler already
+removes comments and docstrings and changes formatting. The adaptive prototype
+assumes preinstalled dictionaries and can rename local variables with `--compact`.
+The historical sample overlaps dictionary training. [See the separate evaluation on 83 held-out repositories.](benchmark_results/adaptive/README.md)
 
-![Kern savings with cl100k_base across nine checkpoints. From March to December, savings grew from 47.9% to 62.1% against original Python and from 7.4% to 32.6% against generated Python.](benchmark_results/kern-token-savings-history.png)
+![Kern savings with o200k_base over 11 checkpoints. The final experimental profile saves 65.83% against original Python and 39.70% against generated Python.](benchmark_results/kern-token-savings-history.png)
 
 ### Generated Python as the reference
 
@@ -44,15 +48,36 @@ final newline per file. The employee API below uses this same convention.
 | Standard Kern | 1,696,189 | 13.43% | 1,727,381 | 12.81% |
 | Integrated Kern (`packed=True`) | 1,572,542 | 19.74% | 1,598,276 | 19.33% |
 | Dec 17 · Local prototype | 1,445,388 | 26.23% | 1,468,537 | 25.87% |
-| Dec 17 · Prototype with shared dictionary | **1,320,304** | **32.61%** | **1,334,390** | **32.65%** |
+| Dec 17 · Prototype with shared dictionary | 1,320,304 | 32.61% | 1,334,390 | 32.65% |
+| Dec 17 · Adaptive, original Kern preserved | 1,319,938 | 32.63% | 1,309,910 | 33.88% |
+| Dec 17 · Adaptive with optional compact mode | **1,264,187** | **35.48%** | **1,194,642** | **39.70%** |
 
 The local prototype uses only the current file. The shared prototype requires a
 512-entry dictionary installed in the decoder. Its training set includes 17,467 of
 these programs. On the other 917, it saved **16.05% / 16.54%** over `packed=True`.
-Both prototypes run separately from the public compiler. These measurements cover
-encoded length. Direct model comprehension remains untested.
+The adaptive prototype selects a message for each file and tokenizer, with a
+second dictionary of 2,304 entries. It verified 584,761 candidates and discarded
+seven invalid compact conversions while retaining all files. The prototypes run
+separately from the public compiler. Direct model comprehension remains untested.
 
-[Historical measurements](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history) · [Dec 17 code, dictionary cost and reproduction](benchmark_results/optimization-2026-12-17/README.md) · [Raw results](benchmark_results/optimization-2026-12-17/results.json)
+[Historical measurements](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history) · [Shared compression](benchmark_results/optimization-2026-12-17/README.md) · [Adaptive results](benchmark_results/adaptive/history.json) · [Reproduction and dictionary costs](benchmark_results/adaptive/README.md)
+
+### Which tokenizer used the fewest tokens?
+
+Each column counts the selected Kern text in its own tokenizer, with compact mode
+allowed. The native 128K tokenizer was trained on Kern and requires a compatible
+model. Existing text APIs apply their own tokenizer.
+
+| Evaluation | `cl100k_base` | `o200k_base` | Native Kern 128K |
+|---|---:|---:|---:|
+| HumanEval + MBPP, 538 programs | 18,029 | 16,699 | **12,974** |
+| CodeSearchNet, 1,593 programs from 83 held-out repositories | 120,036 | 107,924 | **91,793** |
+| Kern project, all 48 Python files at the repository root | 95,060 | **89,855** | 91,840 |
+| Employee CRUD API | 534 | **520** | 609 |
+
+The repository and project runs disable the older dictionary. The project files
+were used to diagnose compiler issues. Counts exclude dictionary installation,
+prompt wrappers and instructions. [All 11 tokenizers](benchmark_results/adaptive/results.json) · [Full modules](benchmark_results/adaptive/project.json)
 
 ## Employee CRUD API
 
@@ -69,12 +94,16 @@ with the dictionary installed.
 | `transpile(source, compact=True)` | 646 | 7.98% | 641 | 7.64% |
 | `transpile(source, packed=True)` | 603 | 14.10% | 598 | 13.83% |
 | Dec 17 · Local prototype | 550 | 21.65% | 553 | 20.32% |
-| Dec 17 · Prototype with shared dictionary | **535** | **23.79%** | **540** | **22.19%** |
+| Dec 17 · Prototype with shared dictionary | 535 | 23.79% | 540 | 22.19% |
+| Adaptive, local with compact enabled | 549 | 21.79% | 553 | 20.32% |
+| Adaptive, original Kern preserved | 535 | 23.79% | 531 | 23.49% |
+| Adaptive with optional compact mode | **534** | **23.93%** | **520** | **25.07%** |
 
 All five [example tests](test_empleados.py) passed. The four HTTP tests also
 passed on each of the six Kern representations after compilation, including
 persistence across server restarts. The compact profile can rename local variables.
-Both Dec 17 prototypes pack the output of `transpile(source)`.
+The [adaptive HTTP check](benchmark_results/adaptive/check_employees.py) also
+passed all four tests for each of 33 profile and tokenizer combinations.
 
 [Run the API](examples/empleados/README.md) · [Reproduce the counts and HTTP checks](examples/empleados/README.md#tokens-del-ejemplo)
 
@@ -95,6 +124,7 @@ Both Dec 17 prototypes pack the output of `transpile(source)`.
 | Dec 10, 2026 | **Grammar shorthand and compact control flow · Prototypes** | Per-program selection saved **7,347 / 7,167** tokens for reversible grammar shorthand and **1,268 / 1,651** for compact control flow on the same 20,000-pair corpus. | [Grammar](benchmark_results/optimization-2026-12-10/round2/grammar/README.md) · [Compact flow](benchmark_results/optimization-2026-12-10/round2/compact/README.md) |
 | Dec 11, 2026 | **Reversible repeat compression · Prototype** | Saved an additional **54,247 / 56,641 tokens (3.03% / 3.11%)** over the Dec 10 symbol table on 19,422 AST-matching programs. Token counts fell on 6,060 programs and rose on zero with either tokenizer. | [Results and reproduction](benchmark_results/optimization-2026-12-11/README.md) |
 | Dec 17, 2026 | **Local and shared compression · Prototypes** | Saved **127,154 / 129,739** tokens with local references and **252,238 / 263,886** with a shared dictionary compared with packed mode on 18,384 matched programs. | [Results and reproduction](benchmark_results/optimization-2026-12-17/README.md) |
+| Dec 17, 2026 | **Adaptive selection and native vocabularies** | On 1,593 programs from 83 held-out repositories, adaptive Kern used 107,924 tokens with `o200k_base` and 91,793 with Kern 128K. The compiler recovered 451 standard and 462 compact AST matches on 20,000 programs with zero observed regressions. | [Experiments](benchmark_results/adaptive/README.md) · [Compiler audit](benchmark_results/adaptive/audit.json) |
 
 Paired counts use `cl100k_base` / `o200k_base` unless the row names a native
 tokenizer. Each figure uses the corpus and baseline shown in its row. The

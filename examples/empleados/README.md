@@ -83,7 +83,29 @@ tokens menos con `cl100k_base` y dos más con `o200k_base`.
 | `transpile(source, compact=True)` | 646 | 7,98 % | 641 | 7,64 % |
 | `transpile(source, packed=True)` | 603 | 14,10 % | 598 | 13,83 % |
 | Prototipo local del 17 de diciembre | 550 | 21,65 % | 553 | 20,32 % |
-| Prototipo con diccionario compartido | **535** | **23,79 %** | **540** | **22,19 %** |
+| Prototipo con diccionario compartido | 535 | 23,79 % | 540 | 22,19 % |
+| Adaptativo local con opción compacta | 549 | 21,79 % | 553 | 20,32 % |
+| Adaptativo con diccionarios, sin renombrar | 535 | 23,79 % | 531 | 23,49 % |
+| Adaptativo con diccionarios y opción compacta | **534** | **23,93 %** | **520** | **25,07 %** |
+
+El [selector adaptativo](../../benchmark_results/adaptive/README.md) elige
+por archivo y por tokenizador. Para obtener los 520 tokens necesita la tabla
+de 2.304 entradas instalada en el decodificador. La tabla sola cuesta 12.157
+tokens de `o200k_base` si se incluye como JSON en el mensaje. Para probar la
+versión local de 553 tokens, omite `--table-size 2304`.
+
+```sh
+EXP=benchmark_results/adaptive
+TMP=$(mktemp -d)
+.venv/bin/python "$EXP/adaptive.py" --compact --table-size 2304 examples/empleados/api.py > "$TMP/message.txt"
+.venv/bin/python "$EXP/adaptive.py" --decode "$TMP/message.txt" > "$TMP/api.py"
+.venv/bin/python "$EXP/check_employees.py"
+```
+
+La prueba adaptativa ejecuta las cuatro pruebas HTTP para cada perfil.
+Con los vocabularios adicionales se verificaron 33 combinaciones de perfil y
+tokenizador. La copia de `api.py` en el directorio temporal es independiente de
+la que se usa como referencia en este ejemplo.
 
 Los [prototipos del 17 de diciembre](../../benchmark_results/optimization-2026-12-17/README.md)
 comprimen la salida normal de `transpile(source)`. El local funciona solo con el

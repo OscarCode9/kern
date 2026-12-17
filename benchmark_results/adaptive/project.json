@@ -1,0 +1,293 @@
+{
+  "cases": 48,
+  "tokens": {
+    "cl100k_base": {
+      "original_python": 161872,
+      "python": 135505,
+      "standard": 126019,
+      "compact": 120028,
+      "reversible": 99833,
+      "local_with_compact": 96533,
+      "best_with_compact": 95060,
+      "without_dec17_table": 95060,
+      "without_new_table": 96533,
+      "table_wins": 46,
+      "wins_vs_standard": 48,
+      "losses_vs_standard": 0,
+      "larger_than_python": 0
+    },
+    "o200k_base": {
+      "original_python": 162754,
+      "python": 136772,
+      "standard": 127447,
+      "compact": 121371,
+      "reversible": 96424,
+      "local_with_compact": 97450,
+      "best_with_compact": 89855,
+      "without_dec17_table": 89855,
+      "without_new_table": 97450,
+      "table_wins": 48,
+      "wins_vs_standard": 48,
+      "losses_vs_standard": 0,
+      "larger_than_python": 0
+    },
+    "pilot-128k": {
+      "original_python": 181087,
+      "python": 132474,
+      "standard": 112717,
+      "compact": 99778,
+      "reversible": 100712,
+      "local_with_compact": 91840,
+      "best_with_compact": 91840,
+      "without_dec17_table": 91840,
+      "without_new_table": 91840,
+      "table_wins": 0,
+      "wins_vs_standard": 48,
+      "losses_vs_standard": 0,
+      "larger_than_python": 0
+    }
+  },
+  "best_with_compact": {
+    "analyze_head_to_head.py": {
+      "cl100k_base": 968,
+      "o200k_base": 915,
+      "pilot-128k": 908
+    },
+    "benchmark_array_languages.py": {
+      "cl100k_base": 3653,
+      "o200k_base": 3473,
+      "pilot-128k": 3760
+    },
+    "benchmark_compact_languages.py": {
+      "cl100k_base": 5366,
+      "o200k_base": 5114,
+      "pilot-128k": 5204
+    },
+    "benchmark_frontier_languages.py": {
+      "cl100k_base": 4233,
+      "o200k_base": 4017,
+      "pilot-128k": 4408
+    },
+    "benchmark_golf_languages.py": {
+      "cl100k_base": 3780,
+      "o200k_base": 3598,
+      "pilot-128k": 3790
+    },
+    "benchmark_grammar.py": {
+      "cl100k_base": 1371,
+      "o200k_base": 1291,
+      "pilot-128k": 1388
+    },
+    "benchmark_harmony.py": {
+      "cl100k_base": 1405,
+      "o200k_base": 1327,
+      "pilot-128k": 1387
+    },
+    "benchmark_head_to_head.py": {
+      "cl100k_base": 2402,
+      "o200k_base": 2260,
+      "pilot-128k": 2301
+    },
+    "benchmark_humaneval_functional.py": {
+      "cl100k_base": 757,
+      "o200k_base": 708,
+      "pilot-128k": 712
+    },
+    "benchmark_humaneval_roundtrip.py": {
+      "cl100k_base": 934,
+      "o200k_base": 875,
+      "pilot-128k": 897
+    },
+    "benchmark_karn.py": {
+      "cl100k_base": 5515,
+      "o200k_base": 5265,
+      "pilot-128k": 5546
+    },
+    "benchmark_market.py": {
+      "cl100k_base": 2880,
+      "o200k_base": 2701,
+      "pilot-128k": 2717
+    },
+    "benchmark_modern.py": {
+      "cl100k_base": 3454,
+      "o200k_base": 3226,
+      "pilot-128k": 3323
+    },
+    "benchmark_multitokenizer.py": {
+      "cl100k_base": 1251,
+      "o200k_base": 1171,
+      "pilot-128k": 1192
+    },
+    "benchmark_native_tokenizer.py": {
+      "cl100k_base": 2389,
+      "o200k_base": 2265,
+      "pilot-128k": 2332
+    },
+    "benchmark_nerd.py": {
+      "cl100k_base": 4826,
+      "o200k_base": 4592,
+      "pilot-128k": 4827
+    },
+    "benchmark_roundtrip_local.py": {
+      "cl100k_base": 820,
+      "o200k_base": 759,
+      "pilot-128k": 647
+    },
+    "benchmark_toke.py": {
+      "cl100k_base": 4993,
+      "o200k_base": 4766,
+      "pilot-128k": 4729
+    },
+    "benchmark_vyxal.py": {
+      "cl100k_base": 3693,
+      "o200k_base": 3496,
+      "pilot-128k": 3746
+    },
+    "discover_token_efficiency.py": {
+      "cl100k_base": 1640,
+      "o200k_base": 1533,
+      "pilot-128k": 1532
+    },
+    "kern_compact.py": {
+      "cl100k_base": 3449,
+      "o200k_base": 3195,
+      "pilot-128k": 3124
+    },
+    "kern_compiler.py": {
+      "cl100k_base": 4626,
+      "o200k_base": 4357,
+      "pilot-128k": 4405
+    },
+    "kern_packing.py": {
+      "cl100k_base": 2070,
+      "o200k_base": 1868,
+      "pilot-128k": 1581
+    },
+    "kern_transpiler.py": {
+      "cl100k_base": 5597,
+      "o200k_base": 5212,
+      "pilot-128k": 5092
+    },
+    "optimize_grammar.py": {
+      "cl100k_base": 1120,
+      "o200k_base": 1067,
+      "pilot-128k": 1297
+    },
+    "prepare_finetune_dataset.py": {
+      "cl100k_base": 1076,
+      "o200k_base": 995,
+      "pilot-128k": 918
+    },
+    "prepare_finetune_dataset_csn.py": {
+      "cl100k_base": 1942,
+      "o200k_base": 1794,
+      "pilot-128k": 1720
+    },
+    "test_array_languages_benchmark.py": {
+      "cl100k_base": 560,
+      "o200k_base": 538,
+      "pilot-128k": 544
+    },
+    "test_baseline_adapters.py": {
+      "cl100k_base": 248,
+      "o200k_base": 232,
+      "pilot-128k": 224
+    },
+    "test_compact.py": {
+      "cl100k_base": 1659,
+      "o200k_base": 1595,
+      "pilot-128k": 1615
+    },
+    "test_compact_languages_benchmark.py": {
+      "cl100k_base": 552,
+      "o200k_base": 525,
+      "pilot-128k": 541
+    },
+    "test_empleados.py": {
+      "cl100k_base": 813,
+      "o200k_base": 753,
+      "pilot-128k": 790
+    },
+    "test_frontier_languages_benchmark.py": {
+      "cl100k_base": 572,
+      "o200k_base": 547,
+      "pilot-128k": 592
+    },
+    "test_golf_languages_benchmark.py": {
+      "cl100k_base": 554,
+      "o200k_base": 531,
+      "pilot-128k": 538
+    },
+    "test_harmony_benchmark.py": {
+      "cl100k_base": 314,
+      "o200k_base": 304,
+      "pilot-128k": 304
+    },
+    "test_karn_benchmark.py": {
+      "cl100k_base": 427,
+      "o200k_base": 412,
+      "pilot-128k": 425
+    },
+    "test_market_benchmark.py": {
+      "cl100k_base": 396,
+      "o200k_base": 387,
+      "pilot-128k": 396
+    },
+    "test_native_tokenizer.py": {
+      "cl100k_base": 451,
+      "o200k_base": 433,
+      "pilot-128k": 438
+    },
+    "test_nerd_benchmark.py": {
+      "cl100k_base": 496,
+      "o200k_base": 482,
+      "pilot-128k": 492
+    },
+    "test_optimizations.py": {
+      "cl100k_base": 2998,
+      "o200k_base": 2898,
+      "pilot-128k": 3016
+    },
+    "test_packing.py": {
+      "cl100k_base": 820,
+      "o200k_base": 797,
+      "pilot-128k": 809
+    },
+    "test_roundtrip.py": {
+      "cl100k_base": 884,
+      "o200k_base": 837,
+      "pilot-128k": 888
+    },
+    "test_roundtrip_full.py": {
+      "cl100k_base": 1040,
+      "o200k_base": 977,
+      "pilot-128k": 991
+    },
+    "test_toke_benchmark.py": {
+      "cl100k_base": 499,
+      "o200k_base": 482,
+      "pilot-128k": 470
+    },
+    "test_transpiler.py": {
+      "cl100k_base": 660,
+      "o200k_base": 624,
+      "pilot-128k": 630
+    },
+    "test_vyxal_benchmark.py": {
+      "cl100k_base": 560,
+      "o200k_base": 535,
+      "pilot-128k": 550
+    },
+    "train_kern_tokenizer.py": {
+      "cl100k_base": 2672,
+      "o200k_base": 2555,
+      "pilot-128k": 2502
+    },
+    "train_qwen_qlora_t4.py": {
+      "cl100k_base": 1675,
+      "o200k_base": 1571,
+      "pilot-128k": 1602
+    }
+  },
+  "pilot_sha256": "2a38d7b2a0f8aebfdf60c73b035396b602a1a9ffe146df5d2e44bcf1d96bc051"
+}

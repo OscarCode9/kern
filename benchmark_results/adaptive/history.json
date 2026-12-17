@@ -1,0 +1,100 @@
+{
+  "reference": "de94a9bcafb740af2807c0f2d7df4d0ca7a72ac0",
+  "cache_sha256": {
+    "valid": "edfe75ed51a6056725ed98909aa9f8d5c93c3f73dd4e1974658b7203aab53d57",
+    "train": "1e6a211b302de2e6e3d4220d573d166ebe76dfdde14ef94270c8ab7d57a2484c"
+  },
+  "valid": {
+    "cases": 917,
+    "proposals": 29257,
+    "compact_rejected": 0,
+    "totals": {
+      "python": {
+        "cl100k_base": 172403,
+        "o200k_base": 173112
+      },
+      "generated_python": {
+        "cl100k_base": 100101,
+        "o200k_base": 101348
+      },
+      "kern": {
+        "cl100k_base": 86937,
+        "o200k_base": 88697
+      },
+      "public": {
+        "cl100k_base": 80802,
+        "o200k_base": 82261
+      },
+      "adaptive": {
+        "cl100k_base": 67821,
+        "o200k_base": 67463
+      },
+      "with_compact": {
+        "cl100k_base": 65118,
+        "o200k_base": 61658
+      }
+    }
+  },
+  "train": {
+    "cases": 17467,
+    "proposals": 555504,
+    "compact_rejected": 7,
+    "totals": {
+      "python": {
+        "cl100k_base": 3310030,
+        "o200k_base": 3322865
+      },
+      "generated_python": {
+        "cl100k_base": 1859147,
+        "o200k_base": 1879802
+      },
+      "kern": {
+        "cl100k_base": 1609252,
+        "o200k_base": 1638684
+      },
+      "public": {
+        "cl100k_base": 1491740,
+        "o200k_base": 1516015
+      },
+      "adaptive": {
+        "cl100k_base": 1252117,
+        "o200k_base": 1242447
+      },
+      "with_compact": {
+        "cl100k_base": 1199069,
+        "o200k_base": 1132984
+      }
+    }
+  },
+  "combined": {
+    "cases": 18384,
+    "proposals": 584761,
+    "compact_rejected": 7,
+    "totals": {
+      "python": {
+        "cl100k_base": 3482433,
+        "o200k_base": 3495977
+      },
+      "generated_python": {
+        "cl100k_base": 1959248,
+        "o200k_base": 1981150
+      },
+      "kern": {
+        "cl100k_base": 1696189,
+        "o200k_base": 1727381
+      },
+      "public": {
+        "cl100k_base": 1572542,
+        "o200k_base": 1598276
+      },
+      "adaptive": {
+        "cl100k_base": 1319938,
+        "o200k_base": 1309910
+      },
+      "with_compact": {
+        "cl100k_base": 1264187,
+        "o200k_base": 1194642
+      }
+    }
+  }
+}

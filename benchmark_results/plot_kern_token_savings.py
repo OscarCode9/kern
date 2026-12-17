@@ -1,4 +1,4 @@
-"""Regenerate the README chart from matched historical and Dec 17 results."""
+"""Regenerate the README chart from matched historical and adaptive results."""
 
 import json
 from pathlib import Path
@@ -33,19 +33,30 @@ def savings(tokens, baseline):
 def main():
     data = json.loads((RESULTS / "kern-token-savings-history.json").read_text())
     dense = json.loads((RESULTS / "optimization-2026-12-17/results.json").read_text())["combined"]
+    adaptive = json.loads((RESULTS / "adaptive/history.json").read_text())["combined"]
     totals = dense["totals"]
     if (dense["cases"] != data["common_cases"]
             or totals["python"] != data["python_original_tokens_on_common_cases"]
             or totals["public"] != data["stages"][-1]["tokens_on_common_cases"]):
         raise ValueError("Dense results use a different set of reference counts")
+    if (adaptive["cases"] != dense["cases"] or any(
+            adaptive["totals"][k] != totals[k] for k in ("python", "generated_python", "kern", "public"))):
+        raise ValueError("Adaptive results use a different set of reference counts")
     stages = data["stages"] + [
         {"date": "Dec 17", "label": label, "prototype": True,
          "tokens_on_common_cases": totals[key]}
         for key, label in (("local_edits", "Local"), ("all", "Shared"))
     ]
-    fig = plt.figure(figsize=(16.5, 7.6), facecolor=CHARCOAL)
+    latest = adaptive["totals"]["with_compact"]
+    stages.extend([
+        {"date": "Dec 17", "label": "Adaptive", "prototype": True,
+         "tokens_on_common_cases": adaptive["totals"]["adaptive"]},
+        {"date": "Dec 17", "label": "Adaptive compact", "prototype": True,
+         "tokens_on_common_cases": latest},
+    ])
+    fig = plt.figure(figsize=(18.5, 7.6), facecolor=CHARCOAL)
     fig.text(.075, .915, "Kern token savings over time", color=YELLOW, fontsize=34, weight="bold")
-    fig.text(.077, .858, f'{dense["cases"]:,} matched programs   ·   cl100k_base   ·   Higher means more tokens saved',
+    fig.text(.077, .858, f'{dense["cases"]:,} matched programs   ·   o200k_base   ·   Higher means more tokens saved',
              color=YELLOW, fontsize=17)
 
     ax = fig.add_axes((.080, .215, .59, .575))
@@ -70,8 +81,8 @@ def main():
 
     legend = []
     for key, name, color, bright, marker in REFERENCES:
-        baseline = totals[key]["cl100k_base"]
-        y = [savings(s["tokens_on_common_cases"]["cl100k_base"], baseline) for s in stages]
+        baseline = totals[key]["o200k_base"]
+        y = [savings(s["tokens_on_common_cases"]["o200k_base"], baseline) for s in stages]
         for i in range(1, len(stages)):
             style = (0, (4, 2)) if stages[i].get("prototype") else "-"
             ax.plot([i - 1, i], y[i-1:i+1], color=color, linewidth=2.4, linestyle=style, zorder=3)
@@ -93,8 +104,8 @@ def main():
         panel.text(x, y, text, transform=panel.transAxes, fontsize=size, color=color,
                    weight=weight, ha=align, va="top")
 
-    label(.075, .93, "Dec 17 · Shared prototype", 16, weight="bold")
-    label(.075, .836, "512-entry dictionary installed", 12.5)
+    label(.075, .93, "Dec 17 · Adaptive + compact", 16, weight="bold")
+    label(.075, .836, "Both dictionaries installed", 12.5)
     label(.075, .696, "Token savings", 11.5, weight="bold")
     for col, tokenizer in zip((.647, .91), TOKENIZERS):
         label(col, .696, tokenizer.removesuffix("_base"), 11.5, weight="bold", align="right")
@@ -102,19 +113,19 @@ def main():
         y = .586 - .139 * row
         label(.075, y, name, 12.5, color)
         for col, tokenizer in zip((.647, .91), TOKENIZERS):
-            value = savings(totals["all"][tokenizer], totals[key][tokenizer])
+            value = savings(latest[tokenizer], totals[key][tokenizer])
             label(col, y, f"{value:.2f}%", 13.5, color, "bold", "right")
     panel.plot([.075, .91], [.328, .328], color="#c7beaa", linewidth=1, transform=panel.transAxes)
     label(.075, .257, "Encoded tokens", 12, weight="bold")
     for row, tokenizer in enumerate(TOKENIZERS):
         y = .18 - .075 * row
         label(.075, y, tokenizer, 11.8)
-        label(.91, y, f'{totals["all"][tokenizer]:,}', 12, weight="bold", align="right")
+        label(.91, y, f'{latest[tokenizer]:,}', 12, weight="bold", align="right")
 
     legend.append(Line2D([], [], color="#ded9cd", linestyle=(0, (4, 2)), label="Prototype"))
     fig.legend(handles=legend, loc="lower left", bbox_to_anchor=(.078, .078), ncol=3,
                frameon=False, fontsize=12, labelcolor=IVORY, borderaxespad=0)
-    fig.text(.08, .038, "Original Python includes comments and docstrings. Generated Python uses the same Dec 11 compiler for every comparison.",
+    fig.text(.08, .038, "Original Python includes comments and docstrings. Generated Python uses the Dec 11 compiler. The final step allows local renaming.",
              fontsize=11.5, color="#e0ded6")
     fig.savefig(RESULTS / "kern-token-savings-history.png", dpi=150,
                 metadata={"Title": "Kern savings against original and generated Python"})

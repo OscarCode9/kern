@@ -1,0 +1,145 @@
+{
+  "compiler_sha256": {
+    "baseline": {
+      "kern_transpiler.py": "ac791f54597469ca37c8d967693767beda258d19b4d64402db3c602a5dd1a2af",
+      "kern_compiler.py": "757102eb9a7743b367c2974cedad02c5b3ce167df7c7cf60f7b858b2c45abf38",
+      "kern_compact.py": "de19dc71cc7ce57ae8e5b936a3340e8c1b5adb7b6eeddefde329d71cb3e9ff66"
+    },
+    "current": {
+      "kern_transpiler.py": "0e86c890e3ca44c92873743309890ea00de13a331747783c44ed542117f9313e",
+      "kern_compiler.py": "35b2aae9f6877c0a6765b6f39a4488563ef19133ab47ca3394edb00ad19a4188",
+      "kern_compact.py": "de19dc71cc7ce57ae8e5b936a3340e8c1b5adb7b6eeddefde329d71cb3e9ff66"
+    }
+  },
+  "input_sha256": {
+    "finetune_v1/valid/pairs.jsonl": "57d58bbf424ff432e1a8490cd6d763094bb7793002a98e3d75f72c9bed41436d",
+    "finetune_v1/train/pairs.jsonl": "53f97b28047a18ac2ddf74f7532097965c0ebd3c44a12b9eeb3ac4b741530d33",
+    "finetune_csn20k_v2/valid/pairs.jsonl": "7fc23f2ffabdee4d4e522d103a2316882028ce7a6fdb6c9d1266533e87fac69f",
+    "finetune_csn20k_v2/train/pairs.jsonl": "94e7ae809a51adb97ef862be1d35048fe1bd3415251ef45d19ddcb6d11542459",
+    "analyze_head_to_head.py": "5f326a92a133f65b3e1c3b8a84d1a0b1bbb0f0f4d03114d80443eeb15ab3a6d8",
+    "benchmark_array_languages.py": "d49fa065dd4aec0600d45d2137e4b15d0a9edbd4f35b1305b5ae079210cf3618",
+    "benchmark_compact_languages.py": "0b6b4226113a0c74fe03adba554599cbaba54ce45ec60f00db073917694d358d",
+    "benchmark_frontier_languages.py": "6869e3ec0e0a2fe5bc23c2663ed96b38ccb0f5abefa414b9470bc3a4e878f244",
+    "benchmark_golf_languages.py": "861a43d7403b5a3e7f00c7fe535e261014c43625c04a84e9853992e50b986cba",
+    "benchmark_grammar.py": "0894571288d7dbf49874b285acba99708869116cdcf27752f19ad6987f6bb470",
+    "benchmark_harmony.py": "ecae4b63dd701e0737fb69b253be5402e437dfb0a0e327670047b5c2ac704b6e",
+    "benchmark_head_to_head.py": "85c6d32c2a535efec7195c730be1e71ec1189c976ffd88a7be832b5f902ce602",
+    "benchmark_humaneval_functional.py": "df0d699d97ee0005860f219c00f21e72ab5639e0fd01a66e642b2d6697cf8413",
+    "benchmark_humaneval_roundtrip.py": "f2583e28127c1901678e5690d32606fd2a9d1bca07594a5cf66df3b9a1e87643",
+    "benchmark_karn.py": "f302b8e687ff8b89908ab19b708d86ee40beb0cfff8c57e3054632f48d74b73a",
+    "benchmark_market.py": "19a66907b7a38998c385e5e2585366fcb0001fb0ee1eb0fab2b32b2057ce4716",
+    "benchmark_modern.py": "67d85eb15c91e049f4a502156e1187fdcafe64de78815d20c442b8575b1376ee",
+    "benchmark_multitokenizer.py": "83f69803c545c16f7af8e631334daf74738a82244a055e77dc85dddbc77cb964",
+    "benchmark_native_tokenizer.py": "8924b3d23bbfcff595479f5d24297413318921b8ce91b690b671f3bbcd3950e0",
+    "benchmark_nerd.py": "e303bcdcdf5398f27e1628c6d0e152922a994b174d1032aadd29fea0346c859c",
+    "benchmark_roundtrip_local.py": "625235b5bdaf65f93a8b226dfff566b3976a31108076be785b8030cc256b6032",
+    "benchmark_toke.py": "51b572ca08d435ae2232b6eb1085e77c01e9fd3c951ac8e7da963b28c58deddb",
+    "benchmark_vyxal.py": "9e5183beadbf78f49b9505f8151a71e14aaa867fe4c141a6f72dd95b73ae2b69",
+    "discover_token_efficiency.py": "5fa1452b84d3d68d1cf27e179e1eee97237d48985cca06f028aebb18a1c9d77f",
+    "kern_compact.py": "de19dc71cc7ce57ae8e5b936a3340e8c1b5adb7b6eeddefde329d71cb3e9ff66",
+    "kern_compiler.py": "35b2aae9f6877c0a6765b6f39a4488563ef19133ab47ca3394edb00ad19a4188",
+    "kern_packing.py": "67d7aa332837c8a0d417be8b91bee50a4d17a9c9172b1539015459054d5dc462",
+    "kern_transpiler.py": "0e86c890e3ca44c92873743309890ea00de13a331747783c44ed542117f9313e",
+    "optimize_grammar.py": "e291d5166c2ed5afa37e937c50c4f63d26d7ac4b0a8a952fbd3dcc7f545bacf1",
+    "prepare_finetune_dataset.py": "e2cbae4186de4083d4580554ec8323277e1edac46b027342dba5c62166ebdf3f",
+    "prepare_finetune_dataset_csn.py": "0f7005516ece9208f3a82d2a8fe3032cdf028960b105169f38afd0fee4e63836",
+    "test_array_languages_benchmark.py": "1ac4d7e4caf7b962b3d52174ab58234f38ca96be9ebf2128baa121807cd31191",
+    "test_baseline_adapters.py": "92490db04015907cf2b5a81029441ffa75b3ecce2192471856aeb0d44cf744e8",
+    "test_compact.py": "87323946cf45886ce8c6db3b6fbdc9f1b179439250d7df0961fba1d3c4947430",
+    "test_compact_languages_benchmark.py": "91360249aa079eff92d79a6de2dfcd1f2d311e45085e124095437afb406d3015",
+    "test_empleados.py": "13f70dc69f8c5658bb818d537fa1abaa47acf9df1b927ad315fda80051704866",
+    "test_frontier_languages_benchmark.py": "d464846c6f6d19eded692adfb10c83cf0bb6c22f4edc83da73f8dc17539812c4",
+    "test_golf_languages_benchmark.py": "fb88647f8ba00543153e9ac9382ec0f31af66cef2f12096ad22b61ec09cced2b",
+    "test_harmony_benchmark.py": "f96e200e8d1803b3b7b43e10ebfc99375ff6d504e3e2440090eb5af1cdd206e9",
+    "test_karn_benchmark.py": "d5960353b4487a238c0d80e52111437bab53fa8ad101da126bb82eca2e96ec4b",
+    "test_market_benchmark.py": "778977d503a88c65ca3ecd3ba8679e718519d87ababa02a870885f6bc6ce2958",
+    "test_native_tokenizer.py": "c7a151bbb977a7f536b249992d0d6b4f294798a10e3700a056800ebf39456abd",
+    "test_nerd_benchmark.py": "325f17d004f63d644c3c280b859eeaa5e28b16687f14607c479ee20138545235",
+    "test_optimizations.py": "10406211d3265b22483cde872174163e52047d7151d05947cb67841211cda9da",
+    "test_packing.py": "2e1e274da1d47523c103bb84fc6c80f4b9088a104b067f8c58b654231f6b6c83",
+    "test_roundtrip.py": "e3bcd5d06348a6f6812291a6f4ccce737a8d7d6d760e3b432087d2219430465f",
+    "test_roundtrip_full.py": "990c19caca18286952e494f0666d5b6bccf87bd5fd00f4c5ca0b7213c84408fa",
+    "test_toke_benchmark.py": "f1e2480bf4c4419135e9675abd4bb9ccdf94b289c8e7e2485b71d073319474a8",
+    "test_transpiler.py": "1905978be8021ff57c8c4a578015774a86c6e7454294ad550b843a89dc0b428d",
+    "test_vyxal_benchmark.py": "620966277d35e891e6f555dc52d6c0a3646a7715a96dd8100fb02758d39d7789",
+    "train_kern_tokenizer.py": "039abf65b93d9f4381d76775063a383be7e926412c0279bcaaeb558158da528a",
+    "train_qwen_qlora_t4.py": "1a1ac85c81425132ee1277b1f5cf9938a626b7d69c3b49172f3eddff41fa9576"
+  },
+  "finetune_v1": {
+    "standard": {
+      "baseline": {
+        "match": 538
+      },
+      "current": {
+        "match": 538
+      },
+      "fixed": 0,
+      "regressed": 0
+    },
+    "compact": {
+      "baseline": {
+        "match": 537,
+        "failed": 1
+      },
+      "current": {
+        "match": 538
+      },
+      "fixed": 1,
+      "regressed": 0
+    }
+  },
+  "finetune_csn20k_v2": {
+    "standard": {
+      "baseline": {
+        "match": 19271,
+        "different": 729
+      },
+      "current": {
+        "match": 19722,
+        "different": 278
+      },
+      "fixed": 451,
+      "regressed": 0
+    },
+    "compact": {
+      "baseline": {
+        "match": 19256,
+        "different": 730,
+        "failed": 14
+      },
+      "current": {
+        "match": 19718,
+        "different": 279,
+        "failed": 3
+      },
+      "fixed": 462,
+      "regressed": 0
+    }
+  },
+  "root": {
+    "standard": {
+      "baseline": {
+        "failed": 19,
+        "different": 8,
+        "match": 21
+      },
+      "current": {
+        "match": 48
+      },
+      "fixed": 27,
+      "regressed": 0
+    },
+    "compact": {
+      "baseline": {
+        "failed": 20,
+        "different": 8,
+        "match": 20
+      },
+      "current": {
+        "match": 48
+      },
+      "fixed": 28,
+      "regressed": 0
+    }
+  }
+}
