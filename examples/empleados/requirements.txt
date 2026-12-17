@@ -1,0 +1,2 @@
+-r ../../backend/requirements.txt
+pydantic[email]>=2.10,<3
