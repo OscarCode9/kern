@@ -21,10 +21,18 @@ counts include comments and docstrings from the benchmark inputs.
 | Dec 10 · Symbol-table prototype | 1,620,598 | 53.46% | 1,648,509 | 52.85% |
 | Dec 11 · Repeat-compression prototype | 1,572,536 | 54.84% | 1,598,270 | 54.28% |
 | Dec 11 · Integrated Kern (`packed=True`) | 1,572,542 | 54.84% | 1,598,276 | 54.28% |
+| Dec 17 · Local prototype | 1,445,388 | 58.49% | 1,468,537 | 57.99% |
+| Dec 17 · Prototype with shared dictionary | **1,320,304** | **62.09%** | **1,334,390** | **61.83%** |
 
-![Kern token counts at seven checkpoints as a percentage of original Python on the same programs. The dashed line marks the December prototypes.](benchmark_results/kern-token-savings-history.png)
+The Dec 17 prototypes use **8.09% / 8.12% fewer tokens** than `packed=True` using only
+the current file, or **16.04% / 16.51% fewer** with a 512-entry dictionary installed
+in the decoder. The dictionary was learned from 17,467 of these programs. On the
+other 917, the shared version saved **16.05% / 16.54%** over `packed=True`.
+The measurements cover encoded text. Direct model comprehension remains untested.
 
-[Matched benchmark data and reproduction](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history)
+![Kern token use at nine checkpoints. The shared prototype uses 37.9% of the original Python tokens with cl100k_base.](benchmark_results/kern-token-savings-history.png)
+
+[Historical measurements](benchmark_results/optimization-2026-12-10/README.md#matched-revision-history) · [Dec 17 code, dictionary cost and reproduction](benchmark_results/optimization-2026-12-17/README.md)
 
 ### Project milestones and other benchmarks
 

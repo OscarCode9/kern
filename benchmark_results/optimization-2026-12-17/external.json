@@ -1,0 +1,191 @@
+{
+  "input_sha256": {
+    "valid": "57d58bbf424ff432e1a8490cd6d763094bb7793002a98e3d75f72c9bed41436d",
+    "train": "53f97b28047a18ac2ddf74f7532097965c0ebd3c44a12b9eeb3ac4b741530d33"
+  },
+  "excluded": {},
+  "datasets": {
+    "mbpp_train": {
+      "cases": 374,
+      "verified_candidates": 2090,
+      "totals": {
+        "python": {
+          "cl100k_base": 21202,
+          "o200k_base": 21290
+        },
+        "public": {
+          "cl100k_base": 15071,
+          "o200k_base": 15332
+        },
+        "names": {
+          "cl100k_base": 14678,
+          "o200k_base": 14926,
+          "improved_programs": 166
+        },
+        "copies": {
+          "cl100k_base": 14251,
+          "o200k_base": 14465,
+          "improved_programs": 128
+        },
+        "local_exact": {
+          "cl100k_base": 13890,
+          "o200k_base": 14099,
+          "improved_programs": 223
+        },
+        "local_edits": {
+          "cl100k_base": 13845,
+          "o200k_base": 14055,
+          "improved_programs": 223
+        },
+        "shared_only": {
+          "cl100k_base": 13841,
+          "o200k_base": 13978,
+          "improved_programs": 263
+        },
+        "shared_exact": {
+          "cl100k_base": 12556,
+          "o200k_base": 12652,
+          "improved_programs": 330
+        },
+        "all": {
+          "cl100k_base": 12531,
+          "o200k_base": 12628,
+          "improved_programs": 330
+        }
+      },
+      "winners": {
+        "shared_names": 127,
+        "shared_raw": 73,
+        "public": 44,
+        "shared_copies": 60,
+        "shared_hybrid_edit": 7,
+        "shared_copies_edit": 9,
+        "shared_hybrid": 35,
+        "names": 14,
+        "hybrid": 3,
+        "copies": 2
+      }
+    },
+    "humaneval": {
+      "cases": 164,
+      "verified_candidates": 1120,
+      "totals": {
+        "python": {
+          "cl100k_base": 30368,
+          "o200k_base": 30387
+        },
+        "public": {
+          "cl100k_base": 7663,
+          "o200k_base": 7775
+        },
+        "names": {
+          "cl100k_base": 7503,
+          "o200k_base": 7604,
+          "improved_programs": 60
+        },
+        "copies": {
+          "cl100k_base": 7340,
+          "o200k_base": 7433,
+          "improved_programs": 65
+        },
+        "local_exact": {
+          "cl100k_base": 7163,
+          "o200k_base": 7246,
+          "improved_programs": 92
+        },
+        "local_edits": {
+          "cl100k_base": 7132,
+          "o200k_base": 7216,
+          "improved_programs": 92
+        },
+        "shared_only": {
+          "cl100k_base": 6958,
+          "o200k_base": 7005,
+          "improved_programs": 136
+        },
+        "shared_exact": {
+          "cl100k_base": 6378,
+          "o200k_base": 6406,
+          "improved_programs": 149
+        },
+        "all": {
+          "cl100k_base": 6356,
+          "o200k_base": 6384,
+          "improved_programs": 149
+        }
+      },
+      "winners": {
+        "shared_names": 42,
+        "shared_hybrid": 25,
+        "shared_copies": 26,
+        "public": 15,
+        "shared_raw": 42,
+        "shared_copies_edit": 10,
+        "names": 1,
+        "copies": 1,
+        "shared_hybrid_edit": 2
+      }
+    }
+  },
+  "combined": {
+    "cases": 538,
+    "verified_candidates": 3210,
+    "totals": {
+      "python": {
+        "cl100k_base": 51570,
+        "o200k_base": 51677
+      },
+      "public": {
+        "cl100k_base": 22734,
+        "o200k_base": 23107
+      },
+      "names": {
+        "cl100k_base": 22181,
+        "o200k_base": 22530,
+        "improved_programs": 226
+      },
+      "copies": {
+        "cl100k_base": 21591,
+        "o200k_base": 21898,
+        "improved_programs": 193
+      },
+      "local_exact": {
+        "cl100k_base": 21053,
+        "o200k_base": 21345,
+        "improved_programs": 315
+      },
+      "local_edits": {
+        "cl100k_base": 20977,
+        "o200k_base": 21271,
+        "improved_programs": 315
+      },
+      "shared_only": {
+        "cl100k_base": 20799,
+        "o200k_base": 20983,
+        "improved_programs": 399
+      },
+      "shared_exact": {
+        "cl100k_base": 18934,
+        "o200k_base": 19058,
+        "improved_programs": 479
+      },
+      "all": {
+        "cl100k_base": 18887,
+        "o200k_base": 19012,
+        "improved_programs": 479
+      }
+    },
+    "winners": {
+      "shared_names": 169,
+      "shared_raw": 115,
+      "public": 59,
+      "shared_copies": 86,
+      "shared_hybrid_edit": 9,
+      "shared_copies_edit": 19,
+      "shared_hybrid": 60,
+      "names": 15,
+      "hybrid": 3,
+      "copies": 3
+    }
+  }
+}
